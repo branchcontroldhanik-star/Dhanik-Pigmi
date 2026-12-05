@@ -1,0 +1,2510 @@
+
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e4a2e"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<script>
+/* ====== फक्त ही एक ओळ बदला: Apps Script Web App ची /exec URL ====== */
+window.API_URL = "https://script.google.com/macros/s/AKfycbwHv_xBdeNtWFV4od0P5NUu3YWeUbnKog0ucwl4swI7wRXL0BAFL7A-dFw26ZAP3asFfQ/exec";
+/* google.script.run ची जागा घेणारा शिम: जुना कोड जसाच्या तसा चालतो */
+(function(){
+  function make(ok, fail){
+    return new Proxy({}, { get: function(_, k){
+      if (k === "withSuccessHandler") return function(f){ return make(f, fail); };
+      if (k === "withFailureHandler") return function(f){ return make(ok, f); };
+      return function(){
+        var args = Array.prototype.slice.call(arguments);
+        fetch(window.API_URL, { method:"POST", redirect:"follow",
+          headers:{ "Content-Type":"text/plain;charset=utf-8" },
+          body: JSON.stringify({ fn:k, args:args }) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d && d.ok) { if (ok) ok(d.result); }
+          else if (fail) fail({ message: (d && d.error) || "Error" });
+          else console.error(d);
+        })
+        .catch(function(e){ if (fail) fail({ message: "नेटवर्क त्रुटी: " + e.message }); });
+      };
+    }});
+  }
+  window.google = { script: { run: make(null, null) } };
+})();
+</script>
+<base target="_top"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><style>
+body{font-family:sans-serif;margin:0;padding:16px;background:#f4f6f8;max-width:480px;margin:auto}
+.topbar{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;color:#555}
+.navButtons{display:flex;gap:6px;flex-wrap:wrap}
+.navButtons button{flex:1;min-width:90px}
+h2{margin:0 0 12px;color:#1a5c3a}
+input,select{width:100%;box-sizing:border-box;padding:12px;font-size:17px;margin:6px 0;border:1px solid #bbb;border-radius:8px;background:#fff}
+button{width:100%;padding:14px;font-size:17px;border:0;border-radius:8px;background:#1a5c3a;color:#fff;margin-top:8px}
+button:disabled{opacity:.6}
+button.red{background:#b3261e}
+button.grey{background:#5f6b76}
+button.blue{background:#1d4f91}
+.small{width:auto;padding:6px 12px;font-size:14px;margin:0}
+a.wabtn{display:block;box-sizing:border-box;text-align:center;padding:14px;font-size:17px;border-radius:8px;background:#25D366;color:#fff;margin-top:8px;text-decoration:none}
+.item .small,.card .small{margin:6px 6px 0 0}
+.rejected{color:#b3261e;font-weight:bold}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{margin:0;padding:10px 2px;font-size:13px;background:#d5dde3;color:#222;flex:1;min-width:76px}
+.tabs button.on{background:#1a5c3a;color:#fff}
+.item{background:#fff;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
+.card{background:#fff;padding:14px;border-radius:10px;border:2px solid #1a5c3a;margin-top:10px}
+.bal{font-size:26px;font-weight:bold;color:#1a5c3a}
+.msg{margin-top:10px;padding:12px;border-radius:8px}
+.ok{background:#d9f2e3}.err{background:#fbdada}
+.row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;gap:8px}
+.sub{font-size:13px;color:#555}
+.ttl{font-weight:bold;margin-top:10px;color:#1a5c3a}
+.two{display:flex;gap:8px}
+.two>div{flex:1}
+label{font-size:13px;color:#555}
+.prev{max-width:100%;max-height:200px;border-radius:8px;margin:6px 0;display:block}
+.prev.big{max-height:none}
+#receipt{background:#fff;border:1px dashed #555;padding:14px;margin-top:10px;border-radius:8px}
+.hide{display:none !important}
+.sig{width:100%;aspect-ratio:3/1;border:1px solid #bbb;border-radius:8px;background:#fff;touch-action:none;display:block;margin:6px 0}
+table.pb{width:100%;border-collapse:collapse;font-size:13px}
+.pb th,.pb td{border-bottom:1px solid #ddd;padding:5px 3px;text-align:left}
+.pb .r{text-align:right}
+.scrollx{overflow-x:auto}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.kpi>div{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:20px;color:#1a5c3a;margin-top:2px}
+.bar{height:10px;border-radius:5px;background:#1a5c3a}
+/* ===== नवीन डिझाइन ===== */
+:root{--g:#14603c;--g2:#0e4a2e;--soft:#e8f3ed;--ink:#1c2b24;--mute:#66756d;--line:#dde5e0}
+body{font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:#f1f5f3;color:var(--ink);padding:12px;line-height:1.45}
+button,input,select,textarea{font-family:inherit}
+h2{color:var(--g);font-size:22px}
+#loginView{background:#fff;border-radius:18px;padding:24px 18px;margin-top:32px;box-shadow:0 6px 24px rgba(16,60,40,.12);text-align:center}
+#mainView h2{background:var(--g2);color:#fff;margin:0;padding:14px 16px 4px;border-radius:16px 16px 0 0;font-size:21px}
+#mainView h2 .sub{display:none}
+.topbar{background:var(--g2);color:#fff;border-radius:0 0 16px 16px;padding:4px 12px 12px;margin-bottom:12px;gap:10px;box-shadow:0 4px 14px rgba(14,74,46,.22)}
+#who{font-size:13px;opacity:.9}
+#newCollectionBtn,#newMemberBtn{display:none}
+.navButtons{flex-wrap:nowrap}
+.navButtons button,.navButtons button.grey,.navButtons button.blue,.navButtons button.red{min-width:0;margin:0;padding:8px 2px;font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);box-shadow:none}
+.navButtons button.red{background:#a8322b;border-color:#c4524b}
+input,select{border:1px solid #cbd6d0;border-radius:10px;font-size:16px;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px rgba(20,96,60,.16)}
+input[type=checkbox]{box-shadow:none}
+button{border-radius:10px;font-weight:600;font-size:16px;background:var(--g);cursor:pointer}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+button.red{background:#b3261e}
+button.grey{background:#5d6d65}
+button.blue{background:#1d4f91}
+.small{font-size:13px;padding:8px 12px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:66px;padding:6px 1px;font-size:11px;font-weight:600;line-height:1.25;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.tabs button::before{font-size:20px;line-height:1.2}
+.tabs button.on{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 4px 10px rgba(20,96,60,.3)}
+#tabH::before{content:"📊"}#tabC::before{content:"💰"}#tabM::before{content:"👤"}#tabD::before{content:"🏦"}#tabE::before{content:"📅"}
+#tabU::before{content:"⏰"}#tabK::before{content:"🪪"}#tabZ::before{content:"🗑"}#tabR::before{content:"📄"}#tabX::before{content:"📈"}
+#mmNewBtn,#mmUpdBtn{margin:0;padding:11px 4px;font-size:14px;border:2px solid var(--g)}
+#mmNewBtn.grey,#mmUpdBtn.grey{background:#fff;color:var(--g)}
+.card{border:1px solid var(--line);border-top:4px solid var(--g);border-radius:14px;padding:16px;box-shadow:0 3px 14px rgba(16,60,40,.08)}
+.item{border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 4px rgba(16,60,40,.06);cursor:pointer}
+.ttl{color:var(--g);font-size:16px;margin:14px 0 6px}
+.sub,label{color:var(--mute)}
+label{display:inline-block;margin-top:6px;font-weight:600}
+.bal{background:var(--soft);color:var(--g);border-radius:12px;padding:10px 14px;margin:10px 0}
+.row{border-bottom-color:#edf1ef}
+.msg{border-radius:10px;font-weight:600}
+.ok{background:#dcf3e6;color:#0f5132}.err{background:#fde3e1;color:#8f1d17}
+.kpi>div{border-color:var(--line);border-radius:12px}
+@media print{
+  body *{visibility:hidden}
+  #receipt,#receipt *,#passOut,#passOut *{visibility:visible}
+  #receipt,#passOut{position:absolute;left:0;top:0;width:100%;border:0}
+}
+</style></head><body>
+
+<div id="loginView">
+  <h2>पिग्मी कलेक्शन - लॉगिन</h2>
+  <input id="uname" placeholder="स्टाफचे नाव">
+  <input id="pin" type="password" placeholder="PIN" inputmode="numeric">
+  <button id="loginBtn">लॉगिन</button>
+  <div id="loginMsg"></div>
+</div>
+
+<div id="mainView" class="hide">
+  <h2>पिग्मी कलेक्शन</h2>
+  <div class="topbar">
+    <div id="who"></div>
+    <div class="navButtons">
+      <button id="newCollectionBtn" class="small" type="button">＋ New Collection Entry</button>
+      <button id="newMemberBtn" class="small" type="button">＋ New Member Adding</button>
+      <button id="backBtn" class="grey small" type="button">← मागे</button>
+      <button id="refreshBtn" class="blue small" type="button">↻ Refresh</button>
+      <button id="pinBtn" class="grey small" type="button">🔑 PIN बदला</button>
+      <button id="logoutBtn" class="red small" type="button">Exit / लॉगआउट</button>
+    </div>
+  </div>
+  <div class="tabs" id="mainTabs">
+    <button id="tabH" class="hide">डॅशबोर्ड</button>
+    <button id="tabC" class="on">कलेक्शन</button>
+    <button id="tabM">सदस्य नोंदणी</button>
+    <button id="tabD">बँक जमा</button>
+    <button id="tabE">दिवस समाप्ती</button>
+    <button id="tabU">थकबाकी</button>
+    <button id="tabK" class="hide">KYC तपासणी</button>
+      <button id="tabZ" type="button">एंट्री डिलीट</button>
+    <button id="tabR">रिपोर्ट</button>
+  </div>
+
+  <div id="collectView">
+    <input id="q" placeholder="सदस्य शोधा (नाव / ID / मोबाईल / Shahu A/c)">
+    <div id="list"></div>
+    <div id="sel"></div>
+    <div id="receiptBox"></div>
+  </div>
+
+  <div id="memberView" class="hide">
+    <div class="two">
+      <button id="mmNewBtn" type="button">＋ नवीन नोंदणी</button>
+      <button id="mmUpdBtn" class="grey" type="button">✏ जुना सदस्य अपडेट</button>
+    </div>
+    <div id="mmNewBox">
+    <div class="card">
+      <div class="ttl" style="margin-top:0">नवीन सदस्य नोंदणी</div>
+      <input id="mName" placeholder="सदस्याचे नाव">
+      <input id="mMobile" type="tel" maxlength="10" inputmode="numeric" placeholder="मोबाईल नंबर (१० अंकी, युनिक)">
+      <input id="mAlt" type="tel" maxlength="10" inputmode="numeric" placeholder="पर्यायी मोबाईल नंबर (ऐच्छिक)">
+      <input id="mAddress" maxlength="200" placeholder="पत्ता (गाव / वस्ती / रस्ता / लँडमार्क)">
+      <input id="mPigmy" placeholder="पिग्मी खाते क्र (रिकामे ठेवल्यास आपोआप)">
+      <label>Shahu Branch Name (ऐच्छिक - Collection साठी नंतर आवश्यक)</label>
+      <select id="mShahuBranch"></select>
+      <input id="mShahuAcc" type="tel" maxlength="14" inputmode="numeric" placeholder="Shahu Pigmy Account No (१४ अंकी, ऐच्छिक)">
+      <label>Shahu Account Open Date (Shahu खाते उघडल्याची तारीख)</label>
+      <input id="mShahuOpenDate" type="date">
+      <div class="sub">Shahu Branch + A/c No + Open Date भरल्यास Account Status "Open" नोंदवला जातो.</div>
+      <input id="mDaily" type="number" inputmode="decimal" placeholder="रोजची भरणा रक्कम ₹ (आवश्यक)">
+      <label>पिग्मी सुरुवात तारीख (या तारखेपासून रोजची रक्कम मोजली जाईल)</label>
+      <input id="mStart" type="date">
+      <input id="mAadhaar" type="tel" maxlength="14" inputmode="numeric" placeholder="आधार नंबर (१२ अंकी)">
+      <input id="mPan" maxlength="10" style="text-transform:uppercase" placeholder="PAN नंबर (उदा. ABCPE1234F)">
+      <label>आधार कार्ड फोटो (आवश्यक)</label>
+      <input id="mAadPhoto" type="file" accept="image/*" capture="environment">
+      <img id="mAadPrev" class="prev hide" alt="">
+      <label>PAN कार्ड फोटो (आवश्यक)</label>
+      <input id="mPanPhoto" type="file" accept="image/*" capture="environment">
+      <img id="mPanPrev" class="prev hide" alt="">
+      <label>पासपोर्ट फोटो (सदस्याचा फोटो)</label>
+      <input id="mPhoto" type="file" accept="image/*" capture="environment">
+      <img id="mPrev" class="prev hide" alt="">
+      <label>सदस्याची सही (खाली बोटाने सही करा)</label>
+      <canvas id="sigPad" class="sig"></canvas>
+      <button id="sigClearBtn" class="grey small" type="button">सही पुसा</button>
+      <label>किंवा कागदावरील सहीचा फोटो काढा / निवडा (ऐच्छिक; फोटो घेतल्यास तीच सही वापरली जाईल)</label>
+      <button id="mSignCam" class="grey" type="button">📷 कॅमेऱ्याने सहीचा फोटो काढा</button>
+      <input id="mSignFile" type="file" accept="image/*" capture="environment" class="hide">
+      <button id="mSignGal" class="grey" type="button">🖼 गॅलरीतून सही निवडा</button>
+      <input id="mSignFileG" type="file" accept="image/*" class="hide">
+      <img id="mSignPrev" class="prev hide" alt="">
+      <div id="locStatus" class="sub"></div>
+      <button id="locBtn" class="grey" type="button">📍 लोकेशन घ्या / पुन्हा घ्या</button>
+      <button id="regBtn">सदस्य नोंदवा</button>
+      <div id="regMsg"></div>
+    </div>
+    </div>
+  <div id="mmView" class="hide">
+    <div class="card">
+      <div class="ttl" style="margin-top:0">सदस्य शोधा</div>
+      <input id="mmQ" placeholder="नाव / मोबाईल / ID / पिग्मी क्र">
+      <div id="mmList"></div>
+    </div>
+    <div id="mmEdit"></div>
+    <div id="mmSel"></div>
+    <div id="mmTransferBox" class="card hide">
+      <div class="ttl" style="margin-top:0">मेंबर ट्रान्सफर (Admin)</div>
+      <label>सध्याचा स्टाफ</label><select id="mmFrom"></select>
+      <label><input id="mmAll" type="checkbox" style="width:auto"> सर्व निवडा</label>
+      <div id="mmMembers" style="max-height:280px;overflow:auto"></div>
+      <label>नवीन स्टाफ (शाखा आपोआप बदलेल)</label><select id="mmTo"></select>
+      <input id="mmReason" maxlength="150" placeholder="ट्रान्सफरचे कारण">
+      <button id="mmGo">ट्रान्सफर करा</button>
+      <div id="mmMsg"></div>
+    </div>
+  </div>
+
+  </div>
+
+  <div id="delView" class="hide">
+    <div class="card">
+      <div class="ttl" style="margin-top:0">कलेक्शन एंट्री डिलीट</div>
+      <input id="zQ" placeholder="पावती क्र / सदस्य ID / नाव / मोबाईल">
+      <button id="zBtn">एंट्री शोधा</button>
+    </div>
+    <div id="zOut"></div>
+  </div>
+
+  <div id="depositView" class="hide">
+    <div class="card" id="cashCard"></div>
+    <div class="card" id="depEntryCard">
+      <div class="ttl" style="margin-top:0">बँकेत रक्कम जमा केल्याची नोंद</div>
+      <input id="dAmt" type="number" inputmode="decimal" placeholder="बँकेत भरलेली रक्कम ₹">
+      <input id="dBank" placeholder="बँकेचे नाव / शाखा">
+      <input id="dRef" placeholder="स्लिप / रेफरन्स क्र (ऐच्छिक)">
+      <input id="dRemark" placeholder="टिप्पणी (ऐच्छिक)">
+      <label>जमा स्लिपचा फोटो (ऐच्छिक)</label>
+      <input id="dPhoto" type="file" accept="image/*" capture="environment">
+      <button id="dGal" class="grey" type="button">🖼 गॅलरीतून निवडा</button>
+      <input id="dPhotoG" type="file" accept="image/*" class="hide">
+      <img id="dPrev" class="prev hide" alt="">
+      <button id="depBtn">बँक जमा नोंदवा</button>
+      <div id="depMsg"></div>
+    </div>
+    <div class="ttl">मागील बँक जमा</div>
+    <div id="depList"></div>
+  </div>
+
+  <div id="dayView" class="hide">
+    <div class="two">
+      <div><label>तारीख</label><input id="dcDate" type="date"></div>
+      <div id="dcBranchBox"><label>शाखा</label><select id="dcBranch"><option value="">सर्व शाखा</option></select></div>
+    </div>
+    <button id="dcBtn">दिवस रिपोर्ट पहा</button>
+    <div id="dcOut"></div>
+  </div>
+
+  <div id="dueView" class="hide">
+    <div class="two">
+      <div><label>पासून</label><input id="uFrom" type="date"></div>
+      <div><label>पर्यंत</label><input id="uTo" type="date"></div>
+    </div>
+    <label>हिशोब प्रकार</label>
+    <select id="uMode">
+      <option value="period">या तारखांची थकबाकी (दैनिक / From-To)</option>
+      <option value="total">एकूण थकबाकी (पिग्मी सुरुवातीपासून)</option>
+    </select>
+    <div id="uBranchBox"><label>शाखा</label><select id="uBranch"><option value="">सर्व शाखा</option></select></div>
+    <div class="two">
+      <button id="uToday" class="grey" type="button">आजचा</button>
+      <button id="uBtn">रिपोर्ट पहा</button>
+    </div>
+    <button id="uXl" class="blue">Excel डाउनलोड</button>
+    <div id="uOut"></div>
+  </div>
+
+  <div id="kycView" class="hide">
+    <label>स्थिती</label>
+    <select id="kStatus">
+      <option value="Pending">प्रलंबित</option>
+      <option value="Rejected">नाकारलेले</option>
+      <option value="Verified">पडताळलेले</option>
+      <option value="">सर्व</option>
+    </select>
+    <button id="kBtn">यादी पहा</button>
+    <div id="kOut"></div>
+  </div>
+
+  <div id="passView" class="hide">
+    <div class="two">
+      <div><label>पासून</label><input id="pbFrom" type="date"></div>
+      <div><label>पर्यंत</label><input id="pbTo" type="date"></div>
+    </div>
+    <button id="pbBtn">पासबुक पहा</button>
+    <button id="pbPrint" class="grey" type="button">प्रिंट करा</button>
+    <button id="pbBack" class="blue" type="button">← मागे (सदस्य)</button>
+    <div id="passOut"></div>
+  </div>
+
+  <div id="pinView" class="hide">
+    <div class="card">
+      <div class="ttl" style="margin-top:0">PIN बदला</div>
+      <div id="pinForceMsg" class="msg err hide">पहिले लॉगिन: सुरक्षिततेसाठी तुम्हाला तुमचा स्वतःचा नवीन PIN सेट करावा लागेल. त्यानंतरच अॅप वापरता येईल.</div>
+      <input id="pOld" type="password" inputmode="numeric" placeholder="जुना PIN">
+      <input id="pNew" type="password" inputmode="numeric" maxlength="8" placeholder="नवीन PIN (४ ते ८ अंक)">
+      <input id="pNew2" type="password" inputmode="numeric" maxlength="8" placeholder="नवीन PIN पुन्हा टाका">
+      <button id="pinSave">PIN बदला</button>
+      <div id="pinMsg"></div>
+    </div>
+  </div>
+
+  <div id="hView" class="hide">
+    <div class="two">
+      <div><label>पासून</label><input id="hFrom" type="date"></div>
+      <div><label>पर्यंत</label><input id="hTo" type="date"></div>
+    </div>
+    <div class="two">
+      <button id="hMonth" class="grey" type="button">या महिन्याचे</button>
+      <button id="hToday" class="grey" type="button">आजचा</button>
+    </div>
+    <button id="hBtn">डॅशबोर्ड पहा</button>
+    <button id="hXl" class="blue">Excel डाउनलोड (Region / Branch)</button>
+    <div id="hOut"></div>
+  </div>
+
+  <div id="reportView" class="hide">
+    <div class="two">
+      <div><label>पासून</label><input id="rFrom" type="date"></div>
+      <div><label>पर्यंत</label><input id="rTo" type="date"></div>
+    </div>
+    <div id="rBranchBox">
+      <label>शाखा</label>
+      <select id="rBranch"><option value="">सर्व शाखा</option></select>
+    </div>
+    <button id="rBtn">रिपोर्ट पहा</button>
+    <button id="xlBtn" class="blue">Excel डाउनलोड</button>
+    <div id="reportOut"></div>
+  </div>
+</div>
+
+<script>
+var SHAHU_LIST = ['मंगरूळ','बोदवड','जानेफळ','मयूरपार्क','फुलंब्री','बीबी','जालना','मुक्ताईनगर','खामगाव','रिसोड','मेहकर','चिखली','शेलापूर','लाखनवाडा','शेगाव','मेरा','वाळूज','सुलतानपूर','लोणार','सिल्लोड','मलकापूर','चांदूर बिस्वा','चिखली (शेलूद)','देऊळगाव मही','शेंबा','रोहीणखेड','पारध','साखरखेर्डा','नांदुरा','नाशिक','गारखेडा','पातुर्डा','कारंजा चौक','मोताळा','कन्नड','सिंदखेड राजा','माहोरा','वाडेगाव','अंढेरा','राजूर','देऊळगाव सकार्षा','कामोठे','जाफ्राबाद','पनवेल','भोकरदन','पिंपळगाव रेनुकाई','भारज','उदयनगर','देऊळगाव राजा','संग्रामपूर','सातारा','नेरूळ','वालसावंगी','खारघर','धामणगाव बढे','करमाड','पिंपळगाव काळे','वरवट बकाल','जळगाव जा.','न्यू सांगवी','ठाणे (वाडा)','पिंपळगाव देवी','देऊळगाव गुजरी'];
+var S = {};
+function resetState(){
+  S = {name:"", pin:"", role:"", cur:null, last:null, rInit:false, dcInit:false, uInit:false, hInit:false, due:null, dash:null, loc:null, photo:"", slip:"", imgBusy:0, reqPhoto:false, reqLoc:false, reqAad:false, reqPan:false, reqSign:false, reqAadPhoto:false, reqPanPhoto:false, reqAddr:false, aadPhoto:"", panPhoto:"", signImg:"", pbMember:null, pendDate:"", shahuBranches:[], forcePin:false};
+}
+resetState();
+var timer = null;
+function $(i){ return document.getElementById(i); }
+function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
+function note(boxId, text, ok){ var b=$(boxId); b.innerHTML=""; b.appendChild(el("div","msg "+(ok?"ok":"err"),text)); }
+function note2(box, text, ok){ box.innerHTML=""; box.appendChild(el("div","msg "+(ok?"ok":"err"),text)); }
+function roleLc(){ return String(S.role||"").trim().toLowerCase(); }
+function isAdmin(){ return roleLc()==="admin"; }
+function isAcct(){ return roleLc()==="accounts"; }
+function isKycUser(){ return roleLc()==="kyc"; }
+function isRegion(){ var r=roleLc(); return r==="region" || r==="branch" || r==="branch manager"; }
+function isAll(){ return isAdmin() || isAcct() || isKycUser() || isRegion(); }
+function fmtIso(p){ return p.slice(8,10)+"/"+p.slice(5,7)+"/"+p.slice(0,4); }
+function hiddenTab(k){
+  if(k==="Z") return !(isAdmin() || isAcct());
+  if(isAdmin()) return false;
+  if(isRegion()) return !(k==="H" || k==="E" || k==="U" || k==="R" || k==="X");
+  if(k==="H") return true;
+  if(isKycUser()) return !(k==="K" || k==="X");
+  if(isAcct()) return (k==="C" || k==="M" || k==="U" || k==="K");
+  return (k==="K");
+}
+function applyRoleTabs(){
+  ["H","C","M","D","E","U","K","R","X","Z"].forEach(function(k){
+    var tb=$("tab"+k);
+    if(!tb) return;
+    if(hiddenTab(k)) tb.classList.add("hide"); else tb.classList.remove("hide");
+  });
+}
+function homeTab(){ return isRegion() ? "H" : (isAcct() ? "D" : (isKycUser() ? "K" : "C")); }
+
+function fillShahu(sel, cur){
+  sel.innerHTML="";
+  var o0=el("option","","-- Shahu Branch निवडा --"); o0.value=""; sel.appendChild(o0);
+  var lst=(S.shahuBranches && S.shahuBranches.length) ? S.shahuBranches : SHAHU_LIST;
+  lst.forEach(function(b){ var o=el("option","",b); o.value=b; sel.appendChild(o); });
+  sel.value=cur||"";
+}
+
+function fitImage(file, dims, maxChars, cb){
+  var fr=new FileReader();
+  fr.onerror=function(){ cb(null); };
+  fr.onload=function(){
+    var img=new Image();
+    img.onerror=function(){ cb(null); };
+    img.onload=function(){
+      var out="";
+      for(var i=0;i<dims.length;i++){
+        var sc=Math.min(1,dims[i]/Math.max(img.width,img.height));
+        var c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.width*sc));
+        c.height=Math.max(1,Math.round(img.height*sc));
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL("image/jpeg",0.6);
+        if(out.length<=maxChars) break;
+      }
+      cb(out.length<=maxChars ? out : null);
+    };
+    img.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+function restoreChrome(){
+  $("mainTabs").classList.remove("hide");
+  ["backBtn","refreshBtn","pinBtn"].forEach(function(id){ $(id).classList.remove("hide"); });
+  $("pOld").classList.remove("hide");
+  $("pinForceMsg").classList.add("hide");
+}
+function onLogin(r,p){
+  S.name=r.name; S.pin=p; S.role=r.role; S.reqPhoto=!!r.reqPhoto; S.reqLoc=!!r.reqLoc; S.reqAad=!!r.reqAad; S.reqPan=!!r.reqPan; S.reqSign=!!r.reqSign;
+  S.reqAadPhoto=!!r.reqAadPhoto; S.reqPanPhoto=!!r.reqPanPhoto; S.reqAddr=!!r.reqAddr;
+  S.shahuBranches=r.shahuBranches||[]; fillShahu($("mShahuBranch"),"");
+  $("loginView").className="hide"; $("mainView").className="";
+  $("who").textContent = "स्टाफ: " + r.name + " (" + r.role + ")" + (r.branch ? " - " + r.branch : "");
+  if (r.mustChangePin) {
+    S.forcePin=true;
+    $("mainTabs").classList.add("hide");
+    ["newCollectionBtn","newMemberBtn","backBtn","refreshBtn","pinBtn"].forEach(function(id){ $(id).classList.add("hide"); });
+    showTab("P");
+    $("pOld").value=p; $("pOld").classList.add("hide");
+    $("pNew").value=""; $("pNew2").value=""; $("pinMsg").innerHTML="";
+    $("pinForceMsg").classList.remove("hide");
+    return;
+  }
+  S.forcePin=false;
+  restoreChrome();
+  try{
+    $("tabR").textContent = (isAdmin() || isAcct() || isRegion()) ? "रिपोर्ट" : "माझा रिपोर्ट";
+    var office = isAcct() || isKycUser() || isRegion();
+    $("newCollectionBtn").classList.toggle("hide", office);
+    $("newMemberBtn").classList.toggle("hide", office);
+    $("depEntryCard").classList.toggle("hide", office);
+    applyRoleTabs();
+  }catch(x){ /* टॅब सेटिंगमध्ये अडचण आली तरी पुढे चालू */ }
+  if (r.pendingClose) {
+    alert("मागील दिवस (" + fmtIso(r.pendingClose) + ") बंद केलेला नाही. आधी दिवस समाप्ती करा.");
+    S.pendDate = r.pendingClose;
+    showTab("E");
+  } else {
+    showTab(homeTab());
+  }
+}
+fillShahu($("mShahuBranch"),"");
+$("loginBtn").onclick = function(){
+  var n=$("uname").value, p=$("pin").value;
+  google.script.run.withSuccessHandler(function(r){ onLogin(r,p); })
+    .withFailureHandler(function(e){ note("loginMsg", e.message, false); }).login(n,p);
+};
+
+function showTab(t){
+  var ids = {H:"hView", C:"collectView", M:"memberView", D:"depositView", E:"dayView", U:"dueView", R:"reportView", P:"pinView", B:"passView", K:"kycView", Z:"delView"};
+  for (var k in ids){
+    var tb = $("tab"+k);
+    if (tb) tb.className = hiddenTab(k) ? "hide" : (k===t ? "on" : "");
+    $(ids[k]).className = (k===t ? "" : "hide");
+  }
+  if (t==="H") initDash();
+  if (t==="R") initReport();
+  if (t==="D") loadDeposits();
+  if (t==="E") initDay();
+  if (t==="U") initDue();
+  if (t==="K") loadKyc();
+  if (t==="Z"){ delSeq++; $("zQ").value=""; $("zOut").innerHTML=""; }
+}
+$("refreshBtn").onclick = function(){ window.location.reload(); };
+$("backBtn").onclick = function(){
+  if (window.history.length > 1) window.history.back();
+  else if (!$("collectView").classList.contains("hide")) newEntry();
+  else showTab(homeTab());
+};
+$("logoutBtn").onclick = function(){
+  resetState();
+  restoreChrome();
+  $("pin").value = ""; $("uname").value = ""; $("loginMsg").innerHTML = "";
+  $("mainView").className = "hide"; $("loginView").className = "";
+  $("sel").innerHTML = ""; $("list").innerHTML = ""; $("receiptBox").innerHTML = ""; $("q").value = "";
+  clearMemberForm();
+};
+$("tabH").onclick = function(){ showTab("H"); };
+$("tabC").onclick = function(){ showTab("C"); newEntry(); };
+$("tabM").onclick = function(){ showTab("M"); mmMode(false); clearMemberForm(); getLoc(); };
+$("tabD").onclick = function(){ showTab("D"); };
+$("tabR").onclick = function(){ showTab("R"); };
+$("tabE").onclick = function(){ showTab("E"); };
+$("tabU").onclick = function(){ showTab("U"); };
+$("tabK").onclick = function(){ showTab("K"); };
+$("kBtn").onclick = function(){ loadKyc(); };
+
+/* ===== सदस्य व्यवस्थापन मॉड्युल ===== */
+var mmTimer=null, mmSeq=0;
+function mmMode(upd){
+  $("mmNewBox").classList.toggle("hide", upd);
+  $("mmView").classList.toggle("hide", !upd);
+  $("mmNewBtn").className = upd ? "grey" : "";
+  $("mmUpdBtn").className = upd ? "" : "grey";
+  if(upd) mmInit();
+}
+function mmShow(r, done){
+  S.mmR=r; $("mmList").innerHTML=""; $("mmSel").innerHTML="";
+  memberCard(r,true);
+  mmOpen(r.id, done);
+}
+$("mmNewBtn").onclick = function(){ mmMode(false); };
+$("mmUpdBtn").onclick = function(){ mmMode(true); };
+function mmInit(){
+  mmSeq++;
+  $("mmQ").value=""; $("mmList").innerHTML=""; $("mmEdit").innerHTML=""; $("mmSel").innerHTML=""; $("mmMsg").innerHTML="";
+  $("mmTransferBox").classList.toggle("hide", !isAdmin());
+  if(isAdmin()) mmLoadStaff();
+}
+function mmOption(sel, value, text){ var o=el("option","",text); o.value=value; sel.appendChild(o); }
+function mmLoadStaff(){
+  $("mmFrom").innerHTML=""; $("mmTo").innerHTML=""; $("mmMembers").innerHTML=""; $("mmAll").checked=false;
+  google.script.run.withSuccessHandler(function(r){
+    mmOption($("mmFrom"),"","-- निवडा --"); mmOption($("mmTo"),"","-- निवडा --");
+    r.sources.forEach(function(s){ mmOption($("mmFrom"),s,s); });
+    r.targets.forEach(function(s){ mmOption($("mmTo"),s.name,s.name+" ("+s.branch+")"); });
+  }).withFailureHandler(function(e){ note("mmMsg",e.message,false); }).mmStaffList(S.name,S.pin);
+}
+$("mmFrom").onchange=function(){
+  var from=$("mmFrom").value, box=$("mmMembers");
+  box.innerHTML=""; $("mmAll").checked=false; $("mmMsg").innerHTML="";
+  if(!from) return;
+  google.script.run.withSuccessHandler(function(rows){
+    if($("mmFrom").value!==from) return;
+    box.innerHTML="";
+    rows.forEach(function(m){
+      var l=el("label","item"); l.style.display="block";
+      var c=el("input"); c.type="checkbox"; c.value=m.id; c.style.width="auto";
+      l.appendChild(c); l.appendChild(document.createTextNode(" "+m.id+" - "+m.name+"  A/c: "+m.pigmy+"  ("+m.branch+")"));
+      box.appendChild(l);
+    });
+  }).withFailureHandler(function(e){ note("mmMsg",e.message,false); }).mmMembersOfStaff(from,S.name,S.pin);
+};
+$("mmAll").onchange=function(){
+  var on=$("mmAll").checked;
+  $("mmMembers").querySelectorAll("input").forEach(function(c){ c.checked=on; });
+};
+$("mmGo").onclick=function(){
+  var ids=[], to=$("mmTo").value, why=$("mmReason").value.trim();
+  $("mmMembers").querySelectorAll("input:checked").forEach(function(c){ ids.push(c.value); });
+  if(!ids.length){ note("mmMsg","किमान एक सदस्य निवडा",false); return; }
+  if(!to){ note("mmMsg","नवीन स्टाफ निवडा",false); return; }
+  if(!why){ note("mmMsg","कारण टाका",false); return; }
+  if(!confirm(ids.length+" सदस्य "+to+" कडे ट्रान्सफर करायचे?")) return;
+  $("mmGo").disabled=true;
+  google.script.run.withSuccessHandler(function(x){
+    $("mmGo").disabled=false; $("mmReason").value=""; $("mmEdit").innerHTML=""; $("mmSel").innerHTML="";
+    mmLoadStaff();
+    note("mmMsg", x.moved+" सदस्य "+x.to+" ("+x.branch+") कडे ट्रान्सफर झाले ✔"+(x.skipped.length ? " | वगळले: "+x.skipped.join(", ") : ""), true);
+  }).withFailureHandler(function(e){ $("mmGo").disabled=false; note("mmMsg",e.message,false); })
+    .mmTransfer(ids,to,why,S.name,S.pin);
+};
+$("mmQ").addEventListener("input", function(){
+  clearTimeout(mmTimer);
+  mmTimer=setTimeout(function(){
+    var q=$("mmQ").value;
+    google.script.run.withSuccessHandler(function(rows){
+      if($("mmQ").value!==q) return;
+      var l=$("mmList"); l.innerHTML="";
+      if(!rows.length && q.trim()) l.appendChild(el("div","sub","सदस्य सापडला नाही"));
+      rows.forEach(function(r){
+        var d=el("div","item", r.id+" - "+r.name+" ("+r.mobile+")"+(r.closed ? "  🔒 बंद" : ""));
+        d.onclick=function(){ mmShow(r); };
+        l.appendChild(d);
+      });
+    }).searchMembers(q,S.name,S.pin);
+  },300);
+});
+function mmOpen(id, done){
+  var seq=++mmSeq;
+  google.script.run.withSuccessHandler(function(m){
+    if(seq!==mmSeq) return;
+    var r=S.mmR;
+    if(r && String(r.id)===String(m.id)){
+      r.daily=m.todayDaily; r.shahuBranch=m.shahuBranch; r.shahuAcc=m.shahuAcc; r.shahuOpenDate=m.shahuOpenDate;
+      r.shahuSet=!!(m.shahuBranch && m.shahuAcc); r.shahuStatus=m.shahuStatus;
+      memberCard(r,true);
+    }
+    mmRender(m);
+    if(done) note("mmDone",done,true);
+  }).withFailureHandler(function(e){ note("mmSel",e.message,false); }).mmGetMember(id,S.name,S.pin);
+}
+function mmRender(m){
+  var box=$("mmSel"); box.innerHTML="";
+  var c=el("div","card");
+  c.appendChild(el("div","",m.id+" - "+m.name+" ("+m.mobile+")"));
+  c.appendChild(el("div","sub","पिग्मी क्र: "+m.pigmy+" | स्टाफ: "+m.staff+" | शाखा: "+m.branch));
+  var dm=el("div"); dm.id="mmDone"; c.appendChild(dm);
+  box.appendChild(c);
+  if(!m.closed){
+    var back=el("button","","➡ या सदस्याची जमा करा (कलेक्शन)");
+    back.onclick=function(){ showTab("C"); newEntry(); pick(S.mmR); };
+    c.appendChild(back);
+  }
+  if(m.closed){ c.appendChild(el("div","rejected","🔒 बंद सदस्य - बदल करता येणार नाही")); return; }
+
+  /* दैनिक रक्कम */
+  c.appendChild(el("div","ttl","दैनिक रक्कम वाढवा / बदला"));
+  rrow(c,"आज लागू रक्कम","₹"+m.todayDaily);
+  if(m.daily!==m.todayDaily) rrow(c,"पुढे लागू होणारी रक्कम","₹"+m.daily);
+  var amt=el("input"); amt.type="number"; amt.inputMode="decimal"; amt.placeholder="नवीन दैनिक रक्कम ₹"; c.appendChild(amt);
+  [10,50,100,500].forEach(function(n){
+    var b=el("button","grey small","+₹"+n); b.type="button";
+    b.onclick=function(){ amt.value=(Number(amt.value)||m.daily)+n; };
+    c.appendChild(b);
+  });
+  c.appendChild(el("label","","लागू तारीख"));
+  var dt=el("input"); dt.type="date"; dt.value=todayStr(); dt.min=todayStr(); c.appendChild(dt);
+  var ab=el("button","","रक्कम सेव्ह करा"), am=el("div");
+  ab.onclick=function(){
+    var v=Number(amt.value);
+    if(!v || v<=0){ note2(am,"योग्य रक्कम टाका",false); return; }
+    if(!dt.value){ note2(am,"तारीख निवडा",false); return; }
+    if(!confirm("दैनिक रक्कम ₹"+m.daily+" वरून ₹"+v+" करायची? लागू तारीख: "+fmtIso(dt.value))) return;
+    ab.disabled=true;
+    google.script.run.withSuccessHandler(function(x){ mmOpen(m.id,"दैनिक रक्कम ₹"+x.newAmount+" झाली ✔"); })
+      .withFailureHandler(function(e){ ab.disabled=false; note2(am,e.message,false); })
+      .updateDailyAmount(m.id,v,dt.value,S.name,S.pin);
+  };
+  c.appendChild(ab); c.appendChild(am);
+  m.dailyHist.forEach(function(h){ c.appendChild(el("div","sub",fmtIso(h.date)+" : ₹"+h.old+" → ₹"+h.amount+" ("+h.by+")")); });
+
+  /* Shahu */
+  c.appendChild(el("div","ttl","Shahu खाते अपडेट"));
+  rrow(c,"Shahu Branch",m.shahuBranch||"-");
+  rrow(c,"Shahu A/c No",m.shahuAcc||"-");
+  rrow(c,"खाते उघडल्याची तारीख",m.shahuOpenDate ? fmtIso(m.shahuOpenDate) : "-");
+  if(isAdmin() || !(m.shahuBranch && m.shahuAcc)){
+    c.appendChild(el("label","","Shahu Branch Name"));
+    var br=el("select"); fillShahu(br,m.shahuBranch); c.appendChild(br);
+    c.appendChild(el("label","","Shahu Account Number (१४ अंकी)"));
+    var ac=el("input"); ac.type="tel"; ac.maxLength=14; ac.value=m.shahuAcc; c.appendChild(ac);
+    c.appendChild(el("label","","Shahu Account Open / Update Date"));
+    var od=el("input"); od.type="date"; od.value=m.shahuOpenDate||todayStr(); od.max=todayStr(); c.appendChild(od);
+    var sb=el("button","","🏦 Shahu माहिती सेव्ह करा"), sm=el("div");
+    sb.onclick=function(){
+      var a=ac.value.replace(/[^0-9]/g,"");
+      if(!br.value){ note2(sm,"Shahu Branch निवडा",false); return; }
+      if(a.length!==14){ note2(sm,"A/c No बरोबर १४ अंकी असावा",false); return; }
+      if(!od.value){ note2(sm,"तारीख निवडा",false); return; }
+      sb.disabled=true;
+      google.script.run.withSuccessHandler(function(){ mmOpen(m.id,"Shahu माहिती सेव्ह झाली ✔"); })
+        .withFailureHandler(function(e){ sb.disabled=false; note2(sm,e.message,false); })
+        .mmUpdateShahu(m.id,br.value,a,od.value,S.name,S.pin);
+    };
+    c.appendChild(sb); c.appendChild(sm);
+  } else {
+    c.appendChild(el("div","sub","माहिती आधीच भरलेली आहे. बदल फक्त Admin करू शकतो"));
+  }
+  m.shahuHist.forEach(function(h){ c.appendChild(el("div","sub",h.at+" : "+h.branch+" / "+h.acc+" ("+h.by+")")); });
+
+  if(m.transfers.length){
+    c.appendChild(el("div","ttl","ट्रान्सफर इतिहास"));
+    m.transfers.forEach(function(t){ c.appendChild(el("div","sub",t.at+" : "+t.from+" → "+t.to+" | "+t.reason+" ("+t.by+")")); });
+  }
+}
+$("pinBtn").onclick = function(){
+  showTab("P");
+  $("pOld").classList.remove("hide"); $("pinForceMsg").classList.add("hide");
+  $("pOld").value=""; $("pNew").value=""; $("pNew2").value=""; $("pinMsg").innerHTML="";
+};
+$("newCollectionBtn").onclick = function(){ showTab("C"); newEntry(); };
+$("newMemberBtn").onclick = function(){ showTab("M"); mmMode(false); clearMemberForm(); getLoc(); $("mName").focus(); };
+
+$("q").addEventListener("input", function(){
+  clearTimeout(timer);
+  timer = setTimeout(function(){
+    google.script.run.withSuccessHandler(showList).searchMembers($("q").value, S.name, S.pin);
+  }, 300);
+});
+function showList(rows){
+  var l=$("list"); l.innerHTML="";
+  if(!rows.length && $("q").value.trim()){ l.appendChild(el("div","sub","सदस्य सापडला नाही")); return; }
+  rows.forEach(function(r){
+    var d=el("div","item", r.id+" - "+r.name+" ("+r.mobile+")  A/c: "+r.pigmy+"  ₹"+r.balance+(r.closed ? "  🔒 बंद" : ""));
+    d.onclick=function(){ pick(r); };
+    l.appendChild(d);
+  });
+}
+function newEntry(){
+  S.cur=null; $("sel").innerHTML=""; $("receiptBox").innerHTML=""; $("list").innerHTML="";
+  $("q").value=""; $("q").focus();
+}
+
+function docBtn(par, holder, kind, label, id){
+  var b=el("button","grey small",label);
+  b.onclick=function(){
+    b.disabled=true;
+    google.script.run.withSuccessHandler(function(d){
+      b.disabled=false; holder.innerHTML="";
+      var im=el("img","prev big"); im.src=d; holder.appendChild(im);
+    }).withFailureHandler(function(e){
+      b.disabled=false; holder.innerHTML=""; holder.appendChild(el("div","msg err",e.message));
+    }).getPhoto(kind, id, S.name, S.pin);
+  };
+  par.appendChild(b);
+}
+function docInput(par, label, dims, max){
+  par.appendChild(el("label","",label));
+  var st={dataUrl:""}, info=el("div","sub","");
+  function mk(cap){
+    var inp=el("input"); inp.type="file"; inp.accept="image/*"; inp.className="hide";
+    if(cap) inp.setAttribute("capture","environment");
+    inp.onchange=function(){
+      var f=inp.files && inp.files[0];
+      if(!f) return;
+      st.dataUrl=""; info.textContent="फोटो तयार होत आहे...";
+      S.imgBusy++;
+      fitImage(f,dims,max,function(d){
+        S.imgBusy--;
+        if(!d){ info.textContent="फोटो घेता आला नाही, पुन्हा प्रयत्न करा"; return; }
+        st.dataUrl=d; info.textContent="✔ फोटो निवडला";
+      });
+    };
+    par.appendChild(inp);
+    return inp;
+  }
+  var cam=mk(true), gal=mk(false);
+  var b1=el("button","grey small","📷 कॅमेरा"); b1.type="button"; b1.onclick=function(){ cam.value=""; cam.click(); };
+  var b2=el("button","grey small","🖼 गॅलरी"); b2.type="button"; b2.onclick=function(){ gal.value=""; gal.click(); };
+  par.appendChild(b1); par.appendChild(b2); par.appendChild(info);
+  return st;
+}
+
+function pick(r){ memberCard(r,false); }
+function memberCard(r,upd){
+  if(!upd){ S.cur=r; $("list").innerHTML=""; $("receiptBox").innerHTML=""; }
+  var s=$(upd ? "mmEdit" : "sel"); s.innerHTML="";
+  var c=el("div","card");
+  c.appendChild(el("div","",r.id+" - "+r.name+"  ("+r.mobile+")"));
+  c.appendChild(el("div","","पिग्मी खाते क्र: "+r.pigmy));
+  if(r.region) c.appendChild(el("div","sub","Region: "+r.region));
+  if(r.alt){
+    var ad=el("div","","पर्यायी मोबाईल: ");
+    var al=el("a","",r.alt); al.href="tel:"+r.alt; ad.appendChild(al);
+    c.appendChild(ad);
+  }
+  if(r.aadhaar) c.appendChild(el("div","","आधार: "+r.aadhaar));
+  if(r.pan) c.appendChild(el("div","","PAN: "+r.pan));
+  if(r.address) c.appendChild(el("div","sub","📍 पत्ता: "+r.address));
+  else c.appendChild(el("div","rejected","⚠ पत्ता भरलेला नाही - आधी अपडेट करा"));
+  if(upd){
+    var adi=el("input"); adi.placeholder="पत्ता (आवश्यक)"; adi.maxLength=200; adi.value=r.address||""; c.appendChild(adi);
+    var adb=el("button","grey small","📍 पत्ता अपडेट करा"), adm=el("div");
+    adb.onclick=function(){
+      var v=adi.value.trim();
+      if(v.length<5){ note2(adm,"पूर्ण पत्ता टाका (आवश्यक)",false); return; }
+      adb.disabled=true;
+      google.script.run.withSuccessHandler(function(a){ adb.disabled=false; r.address=a; note2(adm,"पत्ता अपडेट झाला ✔",true); })
+        .withFailureHandler(function(e){ adb.disabled=false; note2(adm,e.message,false); })
+        .updateAddress(r.id, v, S.name, S.pin);
+    };
+    c.appendChild(adb); c.appendChild(adm);
+  }
+  if(r.startSet){
+    c.appendChild(el("div","sub","पिग्मी सुरुवात: "+fmtIso(r.start)));
+  } else {
+    c.appendChild(el("div","rejected","⚠ सुरुवात तारीख भरलेली नाही - आधी भरा"));
+  }
+  if(upd && (!r.startSet || isAdmin())){
+    var sdi=el("input"); sdi.type="date"; sdi.value=r.start||todayStr(); c.appendChild(sdi);
+    var sdb=el("button","grey small", r.startSet ? "📅 सुरुवात तारीख बदला" : "📅 सुरुवात तारीख सेव्ह करा"), sdm=el("div");
+    sdb.onclick=function(){
+      if(!sdi.value){ note2(sdm,"तारीख निवडा",false); return; }
+      sdb.disabled=true;
+      google.script.run.withSuccessHandler(function(d){ sdb.disabled=false; r.start=d; r.startSet=true; note2(sdm,"तारीख सेव्ह झाली ✔ "+fmtIso(d),true); })
+        .withFailureHandler(function(e){ sdb.disabled=false; note2(sdm,e.message,false); })
+        .updateStartDate(r.id, sdi.value, S.name, S.pin);
+    };
+    c.appendChild(sdb); c.appendChild(sdm);
+  }
+  if(r.shahuSet){
+    c.appendChild(el("div","sub","Shahu Branch: "+r.shahuBranch));
+    c.appendChild(el("div","sub","Shahu Pigmy A/c: "+r.shahuAcc));
+    if(r.shahuOpenDate) c.appendChild(el("div","sub","Shahu Account Open Date: "+fmtIso(r.shahuOpenDate)));
+  } else {
+    c.appendChild(el("div","rejected","⚠ Shahu Branch / Shahu A/c No भरलेले नाही - आधी भरा"));
+  }
+  var stLine=el("div", r.shahuStatus==="Open" ? "sub" : "rejected", "Shahu A/c Status: "+(r.shahuStatus==="Open" ? "Open ✔" : "Not Open ✖"));
+  c.appendChild(stLine);
+  if(upd && isAdmin()){
+    var sts=el("select");
+    ["Open","Not Open"].forEach(function(v){ var o=el("option","",v); o.value=v; sts.appendChild(o); });
+    sts.value=r.shahuStatus||"Not Open"; c.appendChild(sts);
+    var stb=el("button","grey small","✔ Shahu A/c Status बदला (Admin)"), stm=el("div");
+    stb.onclick=function(){
+      stb.disabled=true;
+      google.script.run.withSuccessHandler(function(v){
+        stb.disabled=false; r.shahuStatus=v;
+        stLine.className = v==="Open" ? "sub" : "rejected";
+        stLine.textContent="Shahu A/c Status: "+(v==="Open" ? "Open ✔" : "Not Open ✖");
+        note2(stm,"Status बदलला ✔ "+v,true);
+      }).withFailureHandler(function(e){ stb.disabled=false; note2(stm,e.message,false); })
+        .updateShahuStatus(r.id, sts.value, S.name, S.pin);
+    };
+    c.appendChild(stb); c.appendChild(stm);
+  }
+
+  /* v21: सदस्य बंद (Closed) - फक्त Admin */
+  if(r.closed){
+    c.appendChild(el("div","rejected","🔒 सदस्य बंद (Closed)"+(r.closedDate ? ": "+fmtIso(r.closedDate) : "")+(r.closedBy ? " | "+r.closedBy : "")+(r.closedReason ? " | कारण: "+r.closedReason : "")));
+    c.appendChild(el("div","sub","बंद सदस्यावर जमा / काढणे होत नाही व तो रिपोर्ट / थकबाकीमध्ये दिसत नाही."));
+    if(upd && isAdmin()){
+      var rob=el("button","blue small","🔓 सदस्य पुन्हा सुरू करा (Admin)"), rom=el("div");
+      rob.onclick=function(){
+        if(!confirm("हा सदस्य पुन्हा सुरू करायचा का?")) return;
+        rob.disabled=true;
+        google.script.run.withSuccessHandler(function(){
+          r.closed=false; r.closedDate=""; r.closedBy=""; r.closedReason="";
+          mmShow(r,"सदस्य पुन्हा सुरू केला ✔");
+        }).withFailureHandler(function(e){ rob.disabled=false; note2(rom,e.message,false); })
+          .reopenMember(r.id, S.name, S.pin);
+      };
+      c.appendChild(rob); c.appendChild(rom);
+    }
+  } else if(upd && isAdmin()){
+    c.appendChild(el("div","ttl","सदस्य बंद करा (Member Closed)"));
+    c.appendChild(el("div","sub","शिल्लक ₹0 असेल तरच सदस्य बंद होईल. बंद तारखेनंतर सदस्य कोणत्याही रिपोर्टमध्ये / थकबाकीमध्ये दिसणार नाही."));
+    var cdi=el("input"); cdi.type="date"; cdi.value=todayStr(); c.appendChild(cdi);
+    var cri=el("input"); cri.placeholder="बंद करण्याचे कारण (ऐच्छिक)"; cri.maxLength=150; c.appendChild(cri);
+    var cmb=el("button","red small","🔒 सदस्य बंद करा (Admin)"), cmm=el("div");
+    cmb.onclick=function(){
+      if(!cdi.value){ note2(cmm,"बंद तारीख निवडा",false); return; }
+      if(!confirm(r.name+" हा सदस्य "+fmtIso(cdi.value)+" रोजी बंद करायचा का?")) return;
+      cmb.disabled=true;
+      google.script.run.withSuccessHandler(function(x){
+        r.closed=true; r.closedDate=x.date; r.closedBy=x.by; r.closedReason=x.reason;
+        mmShow(r,"सदस्य बंद केला ✔ "+fmtIso(x.date));
+      }).withFailureHandler(function(e){ cmb.disabled=false; note2(cmm,e.message,false); })
+        .closeMember(r.id, cdi.value, cri.value, S.name, S.pin);
+    };
+    c.appendChild(cmb); c.appendChild(cmm);
+  }
+
+  var ks=r.kyc||"Pending";
+  c.appendChild(el("div", ks==="Rejected" ? "rejected" : "sub",
+    "KYC स्थिती: "+(ks==="Verified" ? "पडताळले ✔" : (ks==="Rejected" ? "नाकारले ✖ — "+(r.kycReason||"") : "प्रलंबित"))));
+  if(upd && (r.hasAad || r.hasPan)){
+    var dh=el("div"), dd2=el("div");
+    if(r.hasAad) docBtn(dd2, dh, "aadhaar", "🪪 आधार फोटो", r.id);
+    if(r.hasPan) docBtn(dd2, dh, "pan", "💳 PAN फोटो", r.id);
+    dd2.appendChild(dh); c.appendChild(dd2);
+  }
+  if(upd && !r.kycLocked && (ks==="Rejected" || !r.hasAad || !r.hasPan)){
+    var rs=el("div","card");
+    rs.appendChild(el("div","ttl","KYC कागदपत्रे पुन्हा सादर करा"));
+    var fa=docInput(rs,"आधार कार्ड फोटो",[1400,1100,800,640],380000);
+    var fp=docInput(rs,"PAN कार्ड फोटो",[1400,1100,800,640],380000);
+    var fs=docInput(rs,"सहीचा फोटो (ऐच्छिक)",[600,400,300],110000);
+    var rb2=el("button","blue","KYC पुन्हा सादर करा"), rm=el("div","");
+    rb2.onclick=function(){
+      if(S.imgBusy>0){ note2(rm,"फोटो तयार होत आहे, क्षणभर थांबा",false); return; }
+      rb2.disabled=true;
+      google.script.run.withSuccessHandler(function(){
+        rb2.disabled=false; r.kyc="Pending"; r.kycReason="";
+        note2(rm,"KYC सादर झाले ✔ KYC विभाग पडताळणी करेल",true);
+      }).withFailureHandler(function(e){ rb2.disabled=false; note2(rm,e.message,false); })
+        .resubmitKyc(r.id, fa.dataUrl, fp.dataUrl, fs.dataUrl, S.name, S.pin);
+    };
+    rs.appendChild(rb2); rs.appendChild(rm); c.appendChild(rs);
+  }
+  var hasLoc = (r.lat!=="" && r.lat!==undefined && r.lat!==null);
+  if(upd && (r.hasPhoto || hasLoc || r.hasSign)){
+    var ex=el("div");
+    var holder=el("div");
+    if(r.hasPhoto){
+      var pb=el("button","grey small","📷 फोटो पहा");
+      pb.onclick=function(){
+        pb.disabled=true;
+        google.script.run.withSuccessHandler(function(d){
+          pb.disabled=false; holder.innerHTML="";
+          var im=el("img","prev"); im.src=d; holder.appendChild(im);
+        }).withFailureHandler(function(e){
+          pb.disabled=false; holder.innerHTML=""; holder.appendChild(el("div","msg err",e.message));
+        }).getPhoto("member", r.id, S.name, S.pin);
+      };
+      ex.appendChild(pb);
+      if(r.photoUrl){ var pl=el("a","","  🔗 फोटो लिंक"); pl.href=r.photoUrl; pl.target="_blank"; pl.rel="noopener"; ex.appendChild(pl); }
+    }
+    if(r.hasSign){
+      var sbn=el("button","grey small","✍ सही पहा");
+      sbn.onclick=function(){
+        sbn.disabled=true;
+        google.script.run.withSuccessHandler(function(d){
+          sbn.disabled=false; holder.innerHTML="";
+          var im=el("img","prev"); im.src=d; holder.appendChild(im);
+        }).withFailureHandler(function(e){
+          sbn.disabled=false; holder.innerHTML=""; holder.appendChild(el("div","msg err",e.message));
+        }).getPhoto("sign", r.id, S.name, S.pin);
+      };
+      ex.appendChild(sbn);
+      if(r.signUrl){ var sl2=el("a","","  🔗 सही लिंक"); sl2.href=r.signUrl; sl2.target="_blank"; sl2.rel="noopener"; ex.appendChild(sl2); }
+    }
+    if(hasLoc){
+      var a=el("a","","  📍 नकाशावर पहा");
+      a.href="https://www.google.com/maps?q="+r.lat+","+r.lng; a.target="_blank"; a.rel="noopener";
+      ex.appendChild(a);
+    }
+    ex.appendChild(holder);
+    c.appendChild(ex);
+  }
+  if(upd){ s.appendChild(c); return; }
+  if(!r.closed && (!r.address || !r.startSet || !r.shahuSet || r.kyc==="Rejected")){
+    var go=el("button","blue","✏ अपूर्ण माहिती भरा (सदस्य नोंदणी)");
+    go.onclick=function(){ showTab("M"); mmMode(true); mmShow(r); };
+    c.appendChild(go);
+  }
+  var b=el("div","bal","शिल्लक: ₹"+r.balance); b.id="bal"; c.appendChild(b);
+  var pbk=el("button","grey small","📒 पासबुक");
+  pbk.onclick=function(){ openPassbook(r); };
+  c.appendChild(pbk);
+  if(!r.closed){
+    var amt=el("input"); amt.id="amt"; amt.type="number"; amt.placeholder="रक्कम ₹"; amt.setAttribute("inputmode","decimal");
+    if(r.daily>0){ amt.value=r.daily; c.appendChild(el("div","sub","रोजची भरणा: ₹"+r.daily)); }
+    c.appendChild(amt);
+    var b1=el("button","","जमा करा (Collection)"); b1.onclick=function(){ doTx("Collection"); }; c.appendChild(b1);
+    if(isAdmin()){
+      var b2=el("button","red","पैसे काढा (Withdrawal)"); b2.onclick=function(){ doTx("Withdrawal"); }; c.appendChild(b2);
+    }
+  }
+  var m=el("div"); m.id="txMsg"; c.appendChild(m);
+  var bk=el("button","grey","← मागे (नवीन शोध)"); bk.onclick=newEntry; c.appendChild(bk);
+  s.appendChild(c);
+}
+
+function loadDeleteList(){
+  var q=$("zQ").value.trim(), box=$("zOut");
+  box.innerHTML="";
+  if(!q){ note("zOut","पावती क्र / सदस्य ID / नाव / मोबाईल टाका",false); return; }
+  box.appendChild(el("div","sub","शोधत आहे..."));
+  var seq=++delSeq;
+  google.script.run.withSuccessHandler(function(list){
+    if(seq!==delSeq) return;
+    box.innerHTML="";
+    if(!list.length){ box.appendChild(el("div","sub","एंट्री सापडली नाही")); return; }
+    list.forEach(function(x){
+      var it=el("div","item");
+      it.appendChild(el("div","","पावती #"+x.receipt+"  "+(x.type==="Collection" ? "जमा" : "काढले")+"  ₹"+x.amount));
+      it.appendChild(el("div","",x.id+" - "+x.name));
+      it.appendChild(el("div","sub",x.date+" | "+x.staff+" | "+x.branch));
+      var why=el("input"); why.placeholder="डिलीट करण्याचे कारण (आवश्यक)"; why.maxLength=150; it.appendChild(why);
+      var d=el("button","red small","🗑 डिलीट"), msg=el("div");
+      d.onclick=function(){
+        var reason=why.value.trim();
+        if(!reason){ note2(msg,"आधी कारण टाका",false); why.focus(); return; }
+        if(!confirm("पावती #"+x.receipt+" | "+x.name+" | ₹"+x.amount+" डिलीट करायची?")) return;
+        d.disabled=true;
+        google.script.run.withSuccessHandler(function(res){
+          why.disabled=true;
+          note2(msg,"डिलीट झाली ✔ सदस्याची नवीन शिल्लक ₹"+res.balance,true);
+        }).withFailureHandler(function(e){ d.disabled=false; note2(msg,e.message,false); })
+          .deleteEntry(x.receipt, x.id, reason, S.name, S.pin);
+      };
+      it.appendChild(d); it.appendChild(msg); box.appendChild(it);
+    });
+  }).withFailureHandler(function(e){ if(seq===delSeq) note("zOut",e.message,false); })
+    .deleteList($("zQ").value, S.name, S.pin);
+}
+var delSeq=0;
+$("zBtn").onclick = function(){ loadDeleteList(); };
+$("tabZ").onclick = function(){ showTab("Z"); };
+
+function renderPassbook(h, list){
+  h.innerHTML="";
+  if(!list.length){ h.appendChild(el("div","sub","अजून व्यवहार नाहीत")); return; }
+  list.forEach(function(x){
+    var it=el("div","row");
+    it.appendChild(el("span","",x.date+"  "+(x.type==="Collection"?"जमा":"काढले")+" ₹"+x.amount));
+    it.appendChild(el("b","","शिल्लक ₹"+x.balance));
+    h.appendChild(it);
+  });
+}
+function setBtns(dis){
+  var bs=$("sel").getElementsByTagName("button");
+  for(var i=0;i<bs.length;i++) bs[i].disabled=dis;
+}
+function doTx(type){
+  var amt=$("amt").value;
+  setBtns(true);
+  google.script.run.withSuccessHandler(function(r){
+    setBtns(false);
+    S.last=r; S.cur.balance=r.balance;
+    $("bal").textContent="शिल्लक: ₹"+r.balance; $("amt").value="";
+    note("txMsg", (type==="Collection"?"जमा झाले ✔":"पैसे काढले ✔")+"  नवीन शिल्लक: ₹"+r.balance, true);
+    showReceipt(r);
+  }).withFailureHandler(function(e){ setBtns(false); note("txMsg", e.message, false); })
+    .transact(S.cur.id, amt, type, S.name, S.pin);
+}
+
+function receiptLines(r){
+  var t = r.type==="Collection" ? "जमा रक्कम" : "काढलेली रक्कम";
+  return [
+    "*पिग्मी पावती*",
+    "पावती क्र: "+r.receipt,
+    "तारीख: "+r.date,
+    "सदस्य: "+r.id+" - "+r.name,
+    "पिग्मी खाते क्र: "+r.pigmy,
+    "शाखा: "+r.branch,
+    t+": ₹"+r.amount,
+    "एकूण शिल्लक: ₹"+r.balance,
+    "स्टाफ: "+r.staff,
+    "धन्यवाद!"
+  ];
+}
+function waLines(r){
+  var first = r.type==="Collection"
+    ? "आपली ₹"+r.amount+" रक्कम "+r.date+" रोजी यशस्वीरित्या जमा झाली आहे."
+    : "आपण ₹"+r.amount+" रक्कम "+r.date+" रोजी काढली आहे.";
+  return [
+    "नमस्कार "+r.name+",",
+    first,
+    "पावती क्र: "+r.receipt,
+    "पिग्मी खाते क्र: "+r.pigmy,
+    "आपली एकूण शिल्लक: ₹"+r.balance,
+    "धन्यवाद!"
+  ];
+}
+function showReceipt(r){
+  var box=$("receiptBox"); box.innerHTML="";
+  var rc=el("div"); rc.id="receipt";
+  receiptLines(r).forEach(function(line){ rc.appendChild(el("div","row",line.replace(/[*]/g,""))); });
+  box.appendChild(rc);
+  var num=r.mobile.replace(/[^0-9]/g,"");
+  if(num.length===10) num="91"+num;
+  var w=el("a","wabtn","WhatsApp वर पावती पाठवा");
+  w.href="https://wa.me/"+num+"?text="+waLines(r).map(encodeURIComponent).join("%0A");
+  w.target="_blank"; w.rel="noopener";
+  var p=el("button","grey","पावती प्रिंट करा");
+  p.onclick=function(){ window.print(); };
+  var ne=el("button","blue","+ नवीन एंट्री");
+  ne.onclick=newEntry;
+  box.appendChild(w); box.appendChild(p); box.appendChild(ne);
+}
+
+function resetMemberInputs(){
+  $("mShahuAcc").value=""; $("mShahuBranch").value=""; $("mShahuOpenDate").value="";
+  $("mName").value=""; $("mMobile").value=""; $("mAlt").value=""; $("mAddress").value=""; $("mPigmy").value=""; $("mDaily").value=""; $("mStart").value=todayStr(); $("mAadhaar").value=""; $("mPan").value=""; sigClear(); $("mPhoto").value="";
+  S.photo=""; S.loc=null; $("mPrev").className="prev hide"; $("locStatus").textContent="";
+  S.aadPhoto=""; S.panPhoto=""; S.signImg="";
+  $("mAadPhoto").value=""; $("mPanPhoto").value=""; $("mSignFile").value=""; $("mSignFileG").value="";
+  $("mAadPrev").className="prev hide"; $("mPanPrev").className="prev hide"; $("mSignPrev").className="prev hide";
+}
+function clearMemberForm(){
+  resetMemberInputs();
+  $("regMsg").innerHTML=""; $("regBtn").disabled=false;
+}
+function getLoc(){
+  var st=$("locStatus");
+  S.loc=null;
+  if(!navigator.geolocation){ st.textContent="हा browser लोकेशन सपोर्ट करत नाही"; return; }
+  st.textContent="लोकेशन घेत आहे...";
+  navigator.geolocation.getCurrentPosition(function(p){
+    S.loc={lat:p.coords.latitude, lng:p.coords.longitude, acc:Math.round(p.coords.accuracy)};
+    st.textContent="📍 लोकेशन मिळाले ("+S.loc.lat.toFixed(5)+", "+S.loc.lng.toFixed(5)+")  अचूकता ±"+S.loc.acc+" मी";
+  }, function(e){
+    S.loc=null;
+    st.textContent = e.code===1
+      ? "लोकेशन परवानगी नाकारली. फोन/browser मध्ये Location Allow करा आणि पुन्हा दाबा."
+      : "लोकेशन मिळाले नाही. GPS चालू करून पुन्हा दाबा.";
+  }, {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+}
+$("locBtn").onclick = getLoc;
+$("mPhoto").onchange = function(){
+  var f = this.files && this.files[0];
+  S.photo=""; $("mPrev").className="prev hide";
+  if(!f) return;
+  S.imgBusy++;
+  fitImage(f,[480,360,256],110000,function(d){
+    S.imgBusy--;
+    if(!d){ note("regMsg","फोटो घेता आला नाही, पुन्हा प्रयत्न करा",false); return; }
+    S.photo=d; $("mPrev").src=d; $("mPrev").className="prev";
+  });
+};
+function bindDoc(inpId, prevId, key, dims, max){
+  $(inpId).onchange=function(){
+    var f=this.files && this.files[0];
+    S[key]=""; $(prevId).className="prev hide";
+    if(!f) return;
+    S.imgBusy++;
+    fitImage(f,dims,max,function(d){
+      S.imgBusy--;
+      if(!d){ note("regMsg","फोटो घेता आला नाही, पुन्हा प्रयत्न करा",false); return; }
+      S[key]=d; $(prevId).src=d; $(prevId).className="prev";
+    });
+  };
+}
+bindDoc("mAadPhoto","mAadPrev","aadPhoto",[1400,1100,800,640],380000);
+bindDoc("mPanPhoto","mPanPrev","panPhoto",[1400,1100,800,640],380000);
+bindDoc("mSignFile","mSignPrev","signImg",[600,400,300],110000);
+bindDoc("mSignFileG","mSignPrev","signImg",[600,400,300],110000);
+$("mSignCam").onclick = function(){ $("mSignFile").value=""; $("mSignFile").click(); };
+$("mSignGal").onclick = function(){ $("mSignFileG").value=""; $("mSignFileG").click(); };
+
+$("regBtn").onclick = function(){
+  var n=$("mName").value.trim(), m=$("mMobile").value.replace(/[^0-9]/g,""), p=$("mPigmy").value.trim();
+  if(!n){ note("regMsg","सदस्याचे नाव टाका",false); return; }
+  if(!/^[6-9][0-9]{9}$/.test(m)){ note("regMsg","योग्य १० अंकी मोबाईल नंबर टाका",false); return; }
+  var alt=$("mAlt").value.replace(/[^0-9]/g,"");
+  if(alt && !/^[6-9][0-9]{9}$/.test(alt)){ note("regMsg","पर्यायी मोबाईल नंबर योग्य १० अंकी टाका",false); return; }
+  if(alt && alt===m){ note("regMsg","पर्यायी नंबर मुख्य नंबरपेक्षा वेगळा असावा",false); return; }
+  var dly=$("mDaily").value;
+  if(!dly || Number(dly)<=0){ note("regMsg","रोजची भरणा रक्कम टाका",false); return; }
+  if(S.imgBusy>0){ note("regMsg","फोटो तयार होत आहे, क्षणभर थांबा",false); return; }
+  if(S.reqPhoto && !S.photo){ note("regMsg","पासपोर्ट फोटो घ्या",false); return; }
+  var aad=$("mAadhaar").value.replace(/[^0-9]/g,"");
+  if(aad ? !/^[2-9][0-9]{11}$/.test(aad) : S.reqAad){ note("regMsg","योग्य १२ अंकी आधार नंबर टाका",false); return; }
+  var pan=$("mPan").value.replace(/ /g,"").toUpperCase();
+  if(pan ? !/^[A-Z]{3}[ABCFGHLJPTK][A-Z][0-9]{4}[A-Z]$/.test(pan) : S.reqPan){ note("regMsg","योग्य PAN नंबर टाका (उदा. ABCPE1234F)",false); return; }
+  if(S.reqAadPhoto && !S.aadPhoto){ note("regMsg","आधार कार्डचा फोटो घ्या",false); return; }
+  if(S.reqPanPhoto && !S.panPhoto){ note("regMsg","PAN कार्डचा फोटो घ्या",false); return; }
+  var sg=S.signImg ? S.signImg : (sig.dirty ? $("sigPad").toDataURL("image/jpeg",0.7) : "");
+  if(S.reqSign && !sg){ note("regMsg","सदस्याची सही आवश्यक आहे (काढा किंवा फोटो अपलोड करा)",false); return; }
+  var addr=$("mAddress").value.trim();
+  if(S.reqAddr && !addr){ note("regMsg","पत्ता टाका",false); return; }
+  var stDate=$("mStart").value;
+  if(!stDate){ note("regMsg","पिग्मी सुरुवात तारीख निवडा",false); return; }
+  var shB=$("mShahuBranch").value, shA=$("mShahuAcc").value.replace(/[^0-9]/g,""), shOD=$("mShahuOpenDate").value;
+  if(shB || shA || shOD){
+    if(!shB){ note("regMsg","Shahu Branch निवडा (किंवा Shahu माहिती रिकामी ठेवा)",false); return; }
+    if(!/^[0-9]{14}$/.test(shA)){ note("regMsg","Shahu Pigmy Account No बरोबर १४ अंकी टाका (किंवा रिकामा ठेवा)",false); return; }
+    if(!shOD){ note("regMsg","Shahu Account Open Date निवडा",false); return; }
+  }
+  if(S.reqLoc && !S.loc){ note("regMsg","लोकेशन आवश्यक आहे. 📍 बटण दाबून Location Allow करा",false); return; }
+  var b=$("regBtn"); b.disabled=true;
+  var lat=S.loc?S.loc.lat:"", lng=S.loc?S.loc.lng:"";
+  google.script.run.withSuccessHandler(function(r){
+    b.disabled=false;
+    resetMemberInputs();
+    var box=$("regMsg"); box.innerHTML="";
+    var c=el("div","msg ok");
+    c.appendChild(el("div","","सदस्य नोंदवला ✔"));
+    c.appendChild(el("div","","ID: "+r.id+" - "+r.name));
+    c.appendChild(el("div","","मोबाईल: "+r.mobile+(r.alt?" | पर्यायी: "+r.alt:"")));
+    c.appendChild(el("div","","पिग्मी खाते क्र: "+r.pigmy+" | रोजची रक्कम: ₹"+r.daily));
+    c.appendChild(el("div", r.shahuAcc ? "" : "rejected", r.shahuAcc ? "Shahu Branch: "+r.shahuBranch+" | Shahu A/c: "+r.shahuAcc+" | Open Date: "+fmtIso(r.shahuOpenDate) : "⚠ Shahu माहिती भरलेली नाही - Collection आधी सदस्य कार्डमध्ये भरा"));
+    c.appendChild(el("div","","Shahu A/c Status: "+(r.shahuStatus==="Open" ? "Open ✔" : "Not Open ✖")+(r.region ? " | Region: "+r.region : "")));
+    c.appendChild(el("div","","शाखा: "+r.branch+" | स्टाफ: "+r.staff));
+    if(r.address) c.appendChild(el("div","","पत्ता: "+r.address));
+    c.appendChild(el("div","","पिग्मी सुरुवात: "+fmtIso(r.startDate)));
+    c.appendChild(el("div","","फोटो: "+(r.hasPhoto?"✔":"—")+" | लोकेशन: "+(r.lat!==""?"✔":"—")+" | आधार फोटो: "+(r.hasAad?"✔":"—")+" | PAN फोटो: "+(r.hasPan?"✔":"—")));
+    c.appendChild(el("div","","KYC स्थिती: प्रलंबित (KYC विभाग पडताळणी करेल)"));
+    box.appendChild(c);
+    var wb=el("a","wabtn","📲 WhatsApp वर स्वागत संदेश पाठवा");
+    wb.href=welcomeUrl(r); wb.target="_blank"; wb.rel="noopener";
+    box.appendChild(wb);
+    var go=el("button","blue","या सदस्याला जमा करा");
+    go.onclick=function(){ showTab("C"); pick({id:r.id,name:r.name,mobile:r.mobile,alt:r.alt,balance:0,pigmy:r.pigmy,lat:r.lat,lng:r.lng,hasPhoto:r.hasPhoto,photoUrl:r.photoUrl,hasSign:r.hasSign,signUrl:r.signUrl,hasAad:r.hasAad,hasPan:r.hasPan,kyc:r.kyc,kycReason:r.kycReason,aadhaar:r.aadhaar,pan:r.pan,daily:r.daily,address:r.address,start:r.startDate,shahuBranch:r.shahuBranch,shahuAcc:r.shahuAcc,shahuOpenDate:r.shahuOpenDate,shahuSet:!!(r.shahuBranch && r.shahuAcc),shahuStatus:r.shahuStatus,region:r.region,startSet:true,closed:false}); };
+    box.appendChild(go);
+  }).withFailureHandler(function(e){ b.disabled=false; note("regMsg", e.message, false); })
+    .registerMember(n, m, alt, p, dly, aad, pan, S.photo, sg, S.aadPhoto, S.panPhoto, lat, lng, addr, stDate, shB, shA, shOD, S.name, S.pin);
+};
+
+function welcomeLines(r){
+  var L=[
+    "नमस्कार "+r.name+",",
+    "*"+r.org+"* मध्ये आपले हार्दिक स्वागत आहे! 🙏",
+    "आपले पिग्मी खाते यशस्वीरित्या उघडले आहे.",
+    "",
+    "सदस्य ID: "+r.id,
+    "पिग्मी खाते क्र: "+r.pigmy,
+    "रोजची भरणा रक्कम: ₹"+r.daily,
+    "शाखा: "+r.branch,
+    "नोंदणी दिनांक: "+r.date,
+    "नोंदणी करणारा स्टाफ: "+r.staff,
+    "",
+    "आपली KYC कागदपत्रे पडताळणीसाठी जमा झाली आहेत.",
+    "कृपया दररोज ठरलेली रक्कम वेळेवर जमा करा. प्रत्येक जमा रकमेची पावती आपल्याला WhatsApp वर मिळेल."
+  ];
+  if(r.orgPhone) L.push("संपर्क: "+r.orgPhone);
+  L.push("धन्यवाद!");
+  L.push("- "+r.org);
+  return L;
+}
+function welcomeUrl(r){
+  var num=String(r.mobile).replace(/[^0-9]/g,"");
+  if(num.length===10) num="91"+num;
+  return "https://wa.me/"+num+"?text="+welcomeLines(r).map(encodeURIComponent).join("%0A");
+}
+
+var sig={drawing:false, dirty:false};
+function sigClear(){
+  var cv=$("sigPad"), c=cv.getContext("2d");
+  c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height);
+  c.strokeStyle="#000"; c.lineWidth=3; c.lineCap="round"; c.lineJoin="round";
+  sig.dirty=false;
+}
+(function(){
+  var cv=$("sigPad"); cv.width=600; cv.height=200; sigClear();
+  function pt(e){ var rc=cv.getBoundingClientRect(); return {x:(e.clientX-rc.left)*cv.width/rc.width, y:(e.clientY-rc.top)*cv.height/rc.height}; }
+  cv.addEventListener("pointerdown",function(e){
+    e.preventDefault(); sig.drawing=true; sig.dirty=true;
+    var p=pt(e), c=cv.getContext("2d"); c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x+0.1,p.y+0.1); c.stroke();
+    try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+  });
+  cv.addEventListener("pointermove",function(e){
+    if(!sig.drawing) return; e.preventDefault();
+    var p=pt(e), c=cv.getContext("2d"); c.lineTo(p.x,p.y); c.stroke();
+  });
+  function up(){ sig.drawing=false; }
+  cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
+  $("sigClearBtn").onclick=sigClear;
+})();
+
+function slipPicked(inp){
+  var f = inp.files && inp.files[0];
+  S.slip=""; $("dPrev").className="prev hide";
+  if(!f) return;
+  S.imgBusy++;
+  fitImage(f,[1400,1100,800,640,480],380000,function(d){
+    S.imgBusy--;
+    if(!d){ note("depMsg","स्लिप फोटो घेता आला नाही, पुन्हा प्रयत्न करा",false); return; }
+    S.slip=d; $("dPrev").src=d; $("dPrev").className="prev";
+  });
+}
+$("dPhoto").onchange = function(){ slipPicked(this); };
+$("dPhotoG").onchange = function(){ slipPicked(this); };
+$("dGal").onclick = function(){ $("dPhotoG").click(); };
+function loadDeposits(){
+  $("depList").innerHTML="लोड होत आहे...";
+  google.script.run.withSuccessHandler(renderDeposits)
+    .withFailureHandler(function(e){ note("depList", e.message, false); })
+    .depositInfo(S.name, S.pin);
+}
+function renderDeposits(r){
+  var cc=$("cashCard"); cc.innerHTML="";
+  cc.className = isAcct() ? "hide" : "card";
+  cc.appendChild(el("div","ttl","रोख हिशोब - "+S.name));
+  rrow(cc,"एकूण जमा केलेली रक्कम","₹"+r.collected);
+  rrow(cc,"बँकेत भरले","₹"+r.deposited);
+  cc.appendChild(el("div","bal","हातातील रोख: ₹"+r.pending));
+  if(!r.admin) cc.appendChild(el("div","sub","तुमच्या हातातील रोखेएवढीच रक्कम बँकेत नोंदवता येते."));
+  var l=$("depList"); l.innerHTML="";
+  if(!r.list.length){ l.appendChild(el("div","sub","अजून बँक जमा नोंद नाही")); return; }
+  if(!$("dBank").value){
+    for(var j=0;j<r.list.length;j++){ if(r.list[j].staff.toLowerCase()===S.name.toLowerCase()){ $("dBank").value=r.list[j].bank; break; } }
+  }
+  r.list.forEach(function(d){
+    var it=el("div","item");
+    it.appendChild(el("div","","#"+d.no+"  ₹"+d.amount+"  — "+d.bank));
+    it.appendChild(el("div","sub",d.date+" | "+d.staff+(d.branch?" ("+d.branch+")":"")));
+    if(d.ref) it.appendChild(el("div","sub","स्लिप/रेफ: "+d.ref));
+    if(d.remarks) it.appendChild(el("div","sub","टिप्पणी: "+d.remarks));
+    var stt = d.status==="Verified" ? "पडताळणी झाली ✔ ("+d.verifiedBy+")"
+      : (d.status==="Rejected" ? "नाकारले ✖ ("+d.verifiedBy+")"+(d.rejectReason?" — कारण: "+d.rejectReason:"") : "प्रलंबित");
+    it.appendChild(el("div", d.status==="Rejected" ? "sub rejected" : "sub", "स्थिती: "+stt));
+    var holder=el("div");
+    if(d.hasSlip){
+      var sb=el("button","grey small","🧾 स्लिप पहा");
+      sb.onclick=function(){
+        sb.disabled=true;
+        google.script.run.withSuccessHandler(function(x){
+          sb.disabled=false; holder.innerHTML="";
+          var im=el("img","prev big"); im.src=x; holder.appendChild(im);
+        }).withFailureHandler(function(e){
+          sb.disabled=false; holder.innerHTML=""; holder.appendChild(el("div","msg err",e.message));
+        }).getPhoto("slip", d.no, S.name, S.pin);
+      };
+      it.appendChild(sb);
+      if(d.slipUrl){ var sl=el("a","","  🔗 स्लिप Google लिंक"); sl.href=d.slipUrl; sl.target="_blank"; sl.rel="noopener"; it.appendChild(sl); }
+    }
+    if(r.admin && d.status==="Pending"){
+      var vb=el("button","blue small","✔ पडताळणी करा");
+      vb.onclick=function(){
+        vb.disabled=true;
+        google.script.run.withSuccessHandler(loadDeposits)
+          .withFailureHandler(function(e){ vb.disabled=false; holder.innerHTML=""; holder.appendChild(el("div","msg err",e.message)); })
+          .verifyDeposit(d.no, S.name, S.pin);
+      };
+      it.appendChild(vb);
+    }
+    if(r.admin && d.status!=="Rejected"){
+      var rb=el("button","red small","✖ नाकारा");
+      rb.onclick=function(){
+        holder.innerHTML="";
+        var ri=el("input"); ri.placeholder="नाकारण्याचे कारण (आवश्यक)"; holder.appendChild(ri);
+        var rx=el("div");
+        var rc=el("button","red small","नाकारणे पक्के करा");
+        rc.onclick=function(){
+          var why=ri.value.trim();
+          if(!why){ rx.innerHTML=""; rx.appendChild(el("div","msg err","कारण टाका")); return; }
+          rc.disabled=true;
+          google.script.run.withSuccessHandler(loadDeposits)
+            .withFailureHandler(function(e){ rc.disabled=false; rx.innerHTML=""; rx.appendChild(el("div","msg err",e.message)); })
+            .rejectDeposit(d.no, why, S.name, S.pin);
+        };
+        holder.appendChild(rc); holder.appendChild(rx);
+      };
+      it.appendChild(rb);
+    }
+    it.appendChild(holder);
+    l.appendChild(it);
+  });
+}
+$("depBtn").onclick = function(){
+  var amt=$("dAmt").value, bank=$("dBank").value.trim();
+  if(!amt || Number(amt)<=0){ note("depMsg","योग्य रक्कम टाका",false); return; }
+  if(!bank){ note("depMsg","बँकेचे नाव टाका",false); return; }
+  if(S.imgBusy>0){ note("depMsg","फोटो तयार होत आहे, क्षणभर थांबा",false); return; }
+  var b=$("depBtn"); b.disabled=true;
+  google.script.run.withSuccessHandler(function(r){
+    b.disabled=false;
+    $("dAmt").value=""; $("dRef").value=""; $("dRemark").value=""; $("dPhoto").value=""; $("dPhotoG").value="";
+    S.slip=""; $("dPrev").className="prev hide";
+    note("depMsg","बँक जमा नोंदवले ✔  #"+r.no+"  ₹"+r.amount+(r.hasSlip?"  (स्लिप फोटोसह)":""),true);
+    loadDeposits();
+  }).withFailureHandler(function(e){ b.disabled=false; note("depMsg", e.message, false); })
+    .saveDeposit(amt, bank, $("dRef").value, $("dRemark").value, S.slip, S.name, S.pin);
+};
+
+$("pinSave").onclick = function(){
+  var o=$("pOld").value, n=$("pNew").value, n2=$("pNew2").value;
+  if(!o || !n){ note("pinMsg","जुना आणि नवीन PIN टाका",false); return; }
+  if(n!==n2){ note("pinMsg","नवीन PIN दोन्ही ठिकाणी सारखा टाका",false); return; }
+  var b=$("pinSave"); b.disabled=true;
+  google.script.run.withSuccessHandler(function(){
+    b.disabled=false; S.pin=n;
+    $("pOld").value=""; $("pNew").value=""; $("pNew2").value="";
+    if(S.forcePin){
+      google.script.run.withSuccessHandler(function(r2){ onLogin(r2,n); })
+        .withFailureHandler(function(e){ note("pinMsg","PIN बदलला ✔ कृपया Exit करून नवीन PIN ने पुन्हा लॉगिन करा.",true); })
+        .login(S.name, n);
+      return;
+    }
+    note("pinMsg","PIN बदलला ✔ पुढच्या लॉगिनला नवीन PIN वापरा",true);
+  }).withFailureHandler(function(e){ b.disabled=false; note("pinMsg", e.message, false); })
+    .changePin(S.name, o, n);
+};
+
+function loadKyc(){
+  $("kOut").innerHTML="लोड होत आहे...";
+  google.script.run.withSuccessHandler(renderKyc)
+    .withFailureHandler(function(e){ note("kOut", e.message, false); })
+    .kycList(S.name, S.pin, $("kStatus").value);
+}
+function renderKyc(list){
+  var v=$("kOut"); v.innerHTML="";
+  if(!list.length){ v.appendChild(el("div","sub","या स्थितीत कोणतेही सदस्य नाहीत")); return; }
+  list.forEach(function(m){
+    var it=el("div","item");
+    it.appendChild(el("div","",m.id+" - "+m.name+" ("+m.mobile+")  A/c: "+m.pigmy));
+    it.appendChild(el("div","sub","आधार: "+(m.aadhaar||"-")+" | PAN: "+(m.pan||"-")));
+    if(m.address) it.appendChild(el("div","sub","पत्ता: "+m.address));
+    it.appendChild(el("div","sub","स्टाफ: "+m.staff+(m.branch?" ("+m.branch+")":"")));
+    var stt = m.status==="Verified" ? "पडताळले ✔ ("+m.by+")"
+      : (m.status==="Rejected" ? "नाकारले ✖ ("+m.by+") — "+m.reason : "प्रलंबित");
+    it.appendChild(el("div", m.status==="Rejected" ? "sub rejected" : "sub", "KYC स्थिती: "+stt));
+    var missing=[];
+    if(!m.hasPhoto) missing.push("पासपोर्ट फोटो");
+    if(!m.hasAad) missing.push("आधार फोटो");
+    if(!m.hasPan) missing.push("PAN फोटो");
+    if(!m.hasSign) missing.push("सही");
+    if(missing.length) it.appendChild(el("div","sub rejected","अपूर्ण: "+missing.join(", ")));
+    var holder=el("div"), row=el("div");
+    if(m.hasPhoto) docBtn(row, holder, "member", "📷 फोटो", m.id);
+    if(m.hasAad) docBtn(row, holder, "aadhaar", "🪪 आधार", m.id);
+    if(m.hasPan) docBtn(row, holder, "pan", "💳 PAN", m.id);
+    if(m.hasSign) docBtn(row, holder, "sign", "✍ सही", m.id);
+    it.appendChild(row);
+    var ctl=el("div"), msg=el("div");
+    if(m.status!=="Verified"){
+      var vb=el("button","blue small","✔ पडताळणी करा");
+      vb.onclick=function(){
+        vb.disabled=true;
+        google.script.run.withSuccessHandler(loadKyc)
+          .withFailureHandler(function(e){ vb.disabled=false; note2(msg,e.message,false); })
+          .verifyKyc(m.id, S.name, S.pin);
+      };
+      ctl.appendChild(vb);
+    }
+    if(m.status!=="Rejected"){
+      var rb=el("button","red small","✖ नाकारा");
+      rb.onclick=function(){
+        holder.innerHTML="";
+        var ri=el("input"); ri.placeholder="नाकारण्याचे कारण (आवश्यक)"; holder.appendChild(ri);
+        var rc=el("button","red small","नाकारणे पक्के करा");
+        rc.onclick=function(){
+          var why=ri.value.trim();
+          if(!why){ note2(msg,"कारण टाका",false); return; }
+          rc.disabled=true;
+          google.script.run.withSuccessHandler(loadKyc)
+            .withFailureHandler(function(e){ rc.disabled=false; note2(msg,e.message,false); })
+            .rejectKyc(m.id, why, S.name, S.pin);
+        };
+        holder.appendChild(rc);
+      };
+      ctl.appendChild(rb);
+    }
+    it.appendChild(ctl); it.appendChild(holder); it.appendChild(msg);
+    v.appendChild(it);
+  });
+}
+
+function initDay(){
+  if(!S.dcInit){
+    S.dcInit=true;
+    $("dcDate").value=S.pendDate || todayStr();
+    S.pendDate="";
+    $("dcBtn").onclick=loadDay;
+    $("dcBranchBox").className = (isAdmin() || isAcct() || isRegion()) ? "" : "hide";
+  }
+  loadDay();
+}
+function loadDay(){
+  $("dcOut").innerHTML="लोड होत आहे...";
+  google.script.run.withSuccessHandler(function(r){
+    if(r.scope==="all") fillBranches(r.allBranches, "dcBranch");
+    renderDay(r);
+  }).withFailureHandler(function(e){ note("dcOut", e.message, false); })
+    .dayClosing(S.name, S.pin, $("dcDate").value, $("dcBranch").value);
+}
+function afterClose(){
+  google.script.run.withSuccessHandler(function(p){
+    if(p){ $("dcDate").value=p; }
+    loadDay();
+  }).withFailureHandler(function(){ loadDay(); }).pendingClose(S.name, S.pin);
+}
+function renderDay(r){
+  var v=$("dcOut"); v.innerHTML="";
+  var t=r.totals;
+  if(r.scope==="all"){
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","दिवस समाप्ती - "+r.date));
+    rrow(c0,"जमा ("+t.colCount+")","₹"+t.col);
+    if(t.wd>0) rrow(c0,"काढले ("+t.wdCount+")","₹"+t.wd);
+    rrow(c0,"बँकेत भरले ("+t.depCount+")","₹"+t.dep);
+    rrow(c0,"अपेक्षित हातातील रोख","₹"+t.expected);
+    rrow(c0,"नवीन सदस्य",String(t.members));
+    rrow(c0,"दिवस बंद केलेले",t.closedCount+" / "+r.rows.length);
+    v.appendChild(c0);
+  }
+  if(!r.rows.length) v.appendChild(el("div","sub","नोंद नाही"));
+  r.rows.forEach(function(x){
+    var c=el("div","card");
+    c.appendChild(el("div","ttl",x.staff+(x.branch?" ("+x.branch+")":"")+" - "+r.date));
+    rrow(c,"सुरुवातीची रोख","₹"+x.opening);
+    rrow(c,"जमा ("+x.colCount+")","₹"+x.col);
+    if(x.wd>0) rrow(c,"काढले ("+x.wdCount+")","₹"+x.wd);
+    rrow(c,"बँकेत भरले ("+x.depCount+")","₹"+x.dep);
+    rrow(c,"अपेक्षित रोख (दिवस अखेर)","₹"+x.expected);
+    rrow(c,"नवीन सदस्य",String(x.members));
+    if(x.closed){
+      rrow(c,"प्रत्यक्ष मोजलेली रोख","₹"+x.counted);
+      var txt = x.diff===0 ? "ताळमेळ बरोबर ✔" : (x.diff>0 ? "जास्त: ₹"+x.diff : "कमी: ₹"+Math.abs(x.diff));
+      c.appendChild(el("div","msg "+(x.diff===0?"ok":"err"), txt+" | बंद केले: "+x.closedAt));
+      if(x.remarks) c.appendChild(el("div","sub","टिप्पणी: "+x.remarks));
+    } else if(x.staff.toLowerCase()===S.name.toLowerCase() && !isAdmin()){
+      c.appendChild(el("div","sub","प्रत्यक्ष मोजलेली रोख अपेक्षित रोखेशी जुळली तरच दिवस बंद होईल."));
+      var ci=el("input"); ci.type="number"; ci.setAttribute("inputmode","decimal"); ci.placeholder="प्रत्यक्ष मोजलेली रोख ₹"; c.appendChild(ci);
+      var cr=el("input"); cr.placeholder="टिप्पणी (ऐच्छिक)"; c.appendChild(cr);
+      var cb=el("button","","दिवस बंद करा"); var cm=el("div");
+      cb.onclick=function(){
+        if(ci.value===""){ cm.innerHTML=""; cm.appendChild(el("div","msg err","प्रत्यक्ष मोजलेली रोख टाका")); return; }
+        cb.disabled=true;
+        google.script.run.withSuccessHandler(afterClose)
+          .withFailureHandler(function(e){ cb.disabled=false; cm.innerHTML=""; cm.appendChild(el("div","msg err",e.message)); })
+          .closeDay(S.name, S.pin, r.date, ci.value, cr.value);
+      };
+      c.appendChild(cb); c.appendChild(cm);
+    } else if(isAdmin()){
+      c.appendChild(el("div","sub","दिवस अजून बंद केलेला नाही. ताळमेळ बरोबर असेल तर सरळ बंद होईल; फरक असेल तर कारण आवश्यक."));
+      var ai=el("input"); ai.type="number"; ai.setAttribute("inputmode","decimal"); ai.placeholder="प्रत्यक्ष मोजलेली रोख ₹"; c.appendChild(ai);
+      var ar=el("input"); ar.placeholder="टिप्पणी (फरक असल्यास कारण आवश्यक)"; c.appendChild(ar);
+      var ab=el("button","red","Admin: या स्टाफचा दिवस बंद करा"); var am=el("div");
+      ab.onclick=function(){
+        if(ai.value===""){ am.innerHTML=""; am.appendChild(el("div","msg err","प्रत्यक्ष मोजलेली रोख टाका")); return; }
+        ab.disabled=true;
+        google.script.run.withSuccessHandler(loadDay)
+          .withFailureHandler(function(e){ ab.disabled=false; am.innerHTML=""; am.appendChild(el("div","msg err",e.message)); })
+          .adminCloseDay(S.name, S.pin, x.staff, r.date, ai.value, ar.value);
+      };
+      c.appendChild(ab); c.appendChild(am);
+    } else {
+      c.appendChild(el("div","sub","दिवस अजून बंद केलेला नाही"));
+    }
+    v.appendChild(c);
+  });
+}
+
+function todayStr(){
+  var d=new Date(), m=d.getMonth()+1, dd=d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0"+m:m)+"-"+(dd<10?"0"+dd:dd);
+}
+function initReport(){
+  if(!S.rInit){
+    S.rInit=true;
+    $("rFrom").value=todayStr(); $("rTo").value=todayStr();
+    $("rBtn").onclick=runReport;
+    $("xlBtn").onclick=dlExcel;
+    $("rBranchBox").className = (isAdmin() || isAcct() || isRegion()) ? "" : "hide";
+  }
+  runReport();
+}
+function fillBranches(list, selId){
+  var sel=$(selId||"rBranch"), cur=sel.value;
+  sel.innerHTML="";
+  var o0=el("option","","सर्व शाखा"); o0.value=""; sel.appendChild(o0);
+  list.forEach(function(b){ var o=el("option","",b); o.value=b; sel.appendChild(o); });
+  sel.value=cur;
+}
+function runReport(){
+  var v=$("reportOut"); v.innerHTML="लोड होत आहे...";
+  google.script.run.withSuccessHandler(function(r){
+    if(r.scope==="all") fillBranches(r.allBranches);
+    renderReport(r);
+  }).withFailureHandler(function(e){ note("reportOut", e.message, false); })
+    .report(S.name, S.pin, $("rFrom").value, $("rTo").value, $("rBranch").value);
+}
+function maskA(a){ a=String(a||""); return a.length===12 ? "XXXX-XXXX-"+a.slice(-4) : ""; }
+function linkRow(par, arr){
+  var d=el("div");
+  arr.forEach(function(x){
+    if(!x[1]) return;
+    var a=el("a","",x[0]); a.href=x[1]; a.target="_blank"; a.rel="noopener"; a.style.marginRight="14px";
+    d.appendChild(a);
+  });
+  if(d.childNodes.length) par.appendChild(d);
+}
+function rrow(c, a, b){ var d=el("div","row"); d.appendChild(el("span","",a)); d.appendChild(el("b","",b)); c.appendChild(d); }
+function renderReport(r){
+  var v=$("reportOut"); v.innerHTML="";
+  var t=r.totals;
+
+  var c0=el("div","card");
+  c0.appendChild(el("div","ttl",(r.scope==="staff"?"माझा एकूण रिपोर्ट":"एकूण")+" ("+r.from+" ते "+r.to+")"));
+  rrow(c0,"जमा ("+t.colCount+" नोंदी)","₹"+t.col);
+  if(r.scope==="all" || t.wdCount>0){
+    rrow(c0,"काढले ("+t.wdCount+" नोंदी)","₹"+t.wd);
+    rrow(c0,"निव्वळ","₹"+t.net);
+  }
+  rrow(c0,"बँकेत भरले ("+t.depCount+")","₹"+t.dep);
+  rrow(c0,"हातातील रोख (आजपर्यंत)","₹"+t.pending);
+  rrow(c0,"नवीन सदस्य",String(t.members));
+  v.appendChild(c0);
+
+  if(r.scope==="all"){
+    var c1=el("div","card");
+    c1.appendChild(el("div","ttl","शाखानुसार रिपोर्ट"));
+    if(!r.branches.length) c1.appendChild(el("div","sub","नोंद नाही"));
+    r.branches.forEach(function(b){
+      c1.appendChild(el("div","ttl",b.branch));
+      rrow(c1,"जमा ("+b.colCount+")","₹"+b.col);
+      rrow(c1,"काढले ("+b.wdCount+")","₹"+b.wd);
+      rrow(c1,"निव्वळ","₹"+b.net);
+      rrow(c1,"बँकेत भरले ("+b.depCount+")","₹"+b.dep);
+      rrow(c1,"हातातील रोख","₹"+b.pending);
+      rrow(c1,"नवीन सदस्य",String(b.members));
+    });
+    v.appendChild(c1);
+
+    var c2=el("div","card");
+    c2.appendChild(el("div","ttl","स्टाफनुसार रिपोर्ट"));
+    if(!r.staff.length) c2.appendChild(el("div","sub","नोंद नाही"));
+    var lastB=null;
+    r.staff.forEach(function(s){
+      if(s.branch!==lastB){ c2.appendChild(el("div","ttl","शाखा: "+s.branch)); lastB=s.branch; }
+      rrow(c2, s.staff+" (जमा "+s.colCount+", सदस्य "+s.members+")", "₹"+s.col);
+      if(s.wd>0) c2.appendChild(el("div","sub","   काढले: ₹"+s.wd+" ("+s.wdCount+")"));
+      c2.appendChild(el("div","sub","   बँकेत भरले: ₹"+s.dep+" ("+s.depCount+") | हातातील रोख: ₹"+s.pending));
+    });
+    v.appendChild(c2);
+  }
+  if(r.memberRows && r.memberRows.length){
+    var c3=el("div","card");
+    c3.appendChild(el("div","ttl","नवीन सदस्य - KYC व Google लिंक ("+r.memCount+")"));
+    r.memberRows.forEach(function(m){
+      var it=el("div","item");
+      it.appendChild(el("div","",m[0]+" - "+m[1]+" ("+m[2]+")"));
+      it.appendChild(el("div","sub","आधार: "+(maskA(m[9])||"-")+(m[10]?" | PAN: "+m[10]:"")+" | रोज ₹"+m[8]));
+      it.appendChild(el("div","sub",m[7]+" | "+m[5]+" | "+m[6]));
+      if(m[17]) it.appendChild(el("div","sub","पत्ता: "+m[17]));
+      if(m[18] || m[19]) it.appendChild(el("div","sub","Shahu: "+(m[18]||"-")+" | A/c: "+(m[19]||"-")));
+      it.appendChild(el("div", m[20]==="Open" ? "sub" : "sub rejected","Shahu A/c Status: "+(m[20]||"Not Open")+(m[21]?" | Region: "+m[21]:"")));
+      it.appendChild(el("div","sub","KYC: "+(m[16]==="Verified"?"पडताळले ✔":(m[16]==="Rejected"?"नाकारले ✖":"प्रलंबित"))));
+      linkRow(it,[["📷 फोटो",m[12]],["✍ सही",m[13]],["🪪 आधार",m[14]],["💳 PAN",m[15]],["📍 नकाशा",m[11]]]);
+      c3.appendChild(it);
+    });
+    v.appendChild(c3);
+  }
+  if(r.depRows && r.depRows.length){
+    var c4=el("div","card");
+    c4.appendChild(el("div","ttl","बँक जमा - स्लिप Google लिंक ("+r.depCount+")"));
+    r.depRows.forEach(function(d){
+      var it=el("div","item");
+      it.appendChild(el("div","","#"+d[0]+"  ₹"+d[4]+"  — "+d[5]));
+      it.appendChild(el("div","sub",d[1]+" | "+d[2]+" | "+d[7]));
+      linkRow(it,[["🧾 स्लिप फोटो",d[9]]]);
+      c4.appendChild(it);
+    });
+    v.appendChild(c4);
+  }
+  v.appendChild(el("div","sub","एकूण व्यवहार: "+r.txCount+", बँक जमा: "+r.depCount+", नवीन सदस्य: "+r.memCount+" (संपूर्ण यादी व सर्व Google लिंक Excel मध्ये)"));
+}
+
+function sheetFrom(headers, rows, widths){
+  var ws=XLSX.utils.aoa_to_sheet([headers].concat(rows));
+  ws["!cols"]=widths.map(function(w){ return {wch:w}; });
+  Object.keys(ws).forEach(function(k){
+    if(k.charAt(0)==="!") return;
+    var c=ws[k];
+    if(c && typeof c.v==="string" && /^https?:/.test(c.v)) c.l={Target:c.v};
+  });
+  return ws;
+}
+function makeXlsx(r){
+  var t=r.totals, wb=XLSX.utils.book_new();
+  if(r.scope==="all"){
+    var b=r.branches.map(function(o){ return [o.branch,o.colCount,o.col,o.wdCount,o.wd,o.net,o.members,o.depCount,o.dep,o.pending]; });
+    b.push(["TOTAL",t.colCount,t.col,t.wdCount,t.wd,t.net,t.members,t.depCount,t.dep,t.pending]);
+    XLSX.utils.book_append_sheet(wb, sheetFrom(["Branch","Collection Count","Collection Amount","Withdrawal Count","Withdrawal Amount","Net","New Members","Bank Deposit Count","Bank Deposit Amount","Cash In Hand (till now)"], b, [20,16,18,16,18,12,12,18,20,22]), "Branch-wise");
+    if(r.regionRows && r.regionRows.length){
+      var rg=r.regionRows.map(function(o){ return [o.region,o.branchCount,o.colCount,o.col,o.wdCount,o.wd,o.net,o.members,o.depCount,o.dep,o.pending]; });
+      rg.push(["TOTAL",r.branches.length,t.colCount,t.col,t.wdCount,t.wd,t.net,t.members,t.depCount,t.dep,t.pending]);
+      XLSX.utils.book_append_sheet(wb, sheetFrom(["Region","Branches","Collection Count","Collection Amount","Withdrawal Count","Withdrawal Amount","Net","New Members","Bank Deposit Count","Bank Deposit Amount","Cash In Hand (till now)"], rg, [22,10,16,18,16,18,12,12,18,20,22]), "Region-wise");
+    }
+  }
+  var s2=r.staff.map(function(o){ return [o.branch,o.staff,o.colCount,o.col,o.wdCount,o.wd,o.net,o.members,o.depCount,o.dep,o.pending]; });
+  s2.push(["TOTAL","",t.colCount,t.col,t.wdCount,t.wd,t.net,t.members,t.depCount,t.dep,t.pending]);
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["Branch","Staff","Collection Count","Collection Amount","Withdrawal Count","Withdrawal Amount","Net","New Members","Bank Deposit Count","Bank Deposit Amount","Cash In Hand (till now)"], s2, [20,20,16,18,16,18,12,12,18,20,22]), "Staff-wise");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["Receipt No","Date/Time","Member ID","Name","Type","Amount","Staff","Branch","Balance After"], r.txRows, [10,20,10,24,12,10,16,16,14]), "Transactions");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["Deposit No","Date/Time","Staff","Branch","Amount","Bank","Slip/Ref No","Status","Remarks","Slip Photo Link (Google)"], r.depRows, [10,20,16,16,12,24,16,12,30,60]), "Bank Deposits");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","Name","Mobile","Alt Mobile","Pigmy A/c","Branch","Registered By","Reg Date","Daily Amount","Aadhaar No","PAN No","Map Link (Google)","Passport Photo Link (Google)","Signature Link (Google)","Aadhaar Photo Link (Private)","PAN Photo Link (Private)","KYC Status","Address","Shahu Branch Name","Shahu Pigmy A/c No","Shahu Account Status","Region Name"], r.memberRows||[], [8,22,14,14,12,14,16,20,12,16,14,50,60,60,60,60,14,40,20,18,18,20]), "New Members KYC");
+  var fname="Pigmy_Report_"+(r.from||"start")+"_to_"+(r.to||"end")+(r.scope==="staff"?"_"+S.name:(r.branch?"_"+r.branch:"_AllBranches"))+".xlsx";
+  fname=fname.replace(/[^A-Za-z0-9_.-]/g,"");
+  var out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  var blob=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=fname;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+function dlExcel(){
+  var b=$("xlBtn"); b.disabled=true; b.textContent="Excel तयार होत आहे...";
+  function reset(){ b.disabled=false; b.textContent="Excel डाउनलोड"; }
+  google.script.run.withSuccessHandler(function(r){
+    reset();
+    if(typeof XLSX==="undefined"){ note("reportOut","Excel library लोड झाली नाही. इंटरनेट तपासून पेज रिफ्रेश करा.",false); return; }
+    try{ makeXlsx(r); }catch(e){ note("reportOut","Excel तयार करता आली नाही: "+e.message,false); }
+  }).withFailureHandler(function(e){ reset(); note("reportOut", e.message, false); })
+    .exportData(S.name, S.pin, $("rFrom").value, $("rTo").value, $("rBranch").value);
+}
+
+function initDue(){
+  if(!S.uInit){
+    S.uInit=true;
+    $("uFrom").value=todayStr(); $("uTo").value=todayStr();
+    $("uBtn").onclick=loadDue;
+    $("uXl").onclick=dueExcel;
+    $("uToday").onclick=function(){ $("uFrom").value=todayStr(); $("uTo").value=todayStr(); loadDue(); };
+    $("uBranchBox").className = (isAdmin() || isRegion()) ? "" : "hide";
+  }
+  loadDue();
+}
+function loadDue(){
+  $("uOut").innerHTML="लोड होत आहे...";
+  google.script.run.withSuccessHandler(function(r){
+    S.due=r;
+    if(r.scope==="all") fillBranches(r.allBranches,"uBranch");
+    renderDue(r);
+  }).withFailureHandler(function(e){ note("uOut", e.message, false); })
+    .dueReport(S.name, S.pin, $("uFrom").value, $("uTo").value, $("uBranch").value, $("uMode").value);
+}
+function renderDue(r){
+  var v=$("uOut"); v.innerHTML="";
+  var t=r.totals;
+  var c0=el("div","card");
+  c0.appendChild(el("div","ttl", r.mode==="total" ? "एकूण थकबाकी - "+r.to+" पर्यंत" : (r.from===r.to ? "दैनिक थकबाकी - "+r.to : "थकबाकी - "+r.from+" ते "+r.to)));
+  rrow(c0,"थकबाकी असलेले सदस्य",String(t.members));
+  rrow(c0,"अपेक्षित जमा","₹"+t.expected);
+  rrow(c0,"प्रत्यक्ष जमा","₹"+t.paid);
+  rrow(c0,"एकूण थकबाकी","₹"+t.due);
+  if(r.noDaily>0) c0.appendChild(el("div","sub","⚠ "+r.noDaily+" सदस्यांची रोजची रक्कम (Daily Amount) भरलेली नाही - ते यादीत नाहीत"));
+  v.appendChild(c0);
+  if(!r.rows.length){ v.appendChild(el("div","sub","कोणतीही थकबाकी नाही 👍")); return; }
+  r.rows.forEach(function(x){
+    var it=el("div","item");
+    it.appendChild(el("div","",x.id+" - "+x.name+"  A/c: "+x.pigmy));
+    it.appendChild(el("div","sub","रोज ₹"+x.daily+" | "+x.days+" दिवस | अपेक्षित ₹"+x.expected+" | भरले ₹"+x.paid));
+    it.appendChild(el("div","rejected","थकबाकी: ₹"+x.due+"  (~"+x.missedDays+" दिवस चुकले)"));
+    it.appendChild(el("div","sub","शेवटचे जमा: "+x.lastPaid+" | "+r.to+" रोजी भरले: ₹"+x.todayPaid));
+    it.appendChild(el("div","sub","स्टाफ: "+x.staff+(x.branch?" ("+x.branch+")":"")));
+    var a=el("a","","📞 "+x.mobile); a.href="tel:"+x.mobile; it.appendChild(a);
+    if(x.alt){ var a2=el("a","","   📞 "+x.alt+" (पर्यायी)"); a2.href="tel:"+x.alt; it.appendChild(a2); }
+    v.appendChild(it);
+  });
+}
+function dueExcel(){
+  var r=S.due;
+  if(!r || !r.rows.length){ note("uOut","आधी रिपोर्ट पहा (डेटा असेल तरच Excel येईल)",false); return; }
+  if(typeof XLSX==="undefined"){ note("uOut","Excel library लोड झाली नाही",false); return; }
+  var rows=r.rows.map(function(x){ return [x.id,x.name,x.mobile,x.alt,x.pigmy,x.branch,x.staff,x.daily,x.days,x.expected,x.paid,x.due,x.missedDays,x.lastPaid,x.todayPaid]; });
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","Name","Mobile","Alt Mobile","Pigmy A/c","Branch","Staff","Daily Amount","Days","Expected","Paid","Due","Missed Days","Last Paid","Paid On To-Date"], rows, [8,22,14,14,12,14,16,12,8,12,12,12,12,12,14]), "Due Report");
+  var out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  var url=URL.createObjectURL(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  var a=document.createElement("a"); a.href=url; a.download="Pigmy_Due_"+r.from+"_to_"+r.to+".xlsx";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1000);
+}
+
+function openPassbook(r){
+  S.pbMember=r;
+  showTab("B");
+  $("pbFrom").value=""; $("pbTo").value=todayStr();
+  loadPassbook();
+}
+function loadPassbook(){
+  var r=S.pbMember;
+  if(!r){ note("passOut","आधी सदस्य निवडा",false); return; }
+  $("passOut").innerHTML="लोड होत आहे...";
+  google.script.run.withSuccessHandler(renderPassbookFull)
+    .withFailureHandler(function(e){ note("passOut", e.message, false); })
+    .passbook(r.id, $("pbFrom").value, $("pbTo").value, S.name, S.pin);
+}
+function renderPassbookFull(p){
+  var v=$("passOut"); v.innerHTML="";
+  var c=el("div","card");
+  c.appendChild(el("div","ttl","पिग्मी पासबुक"));
+  c.appendChild(el("div","",p.id+" - "+p.name+" ("+p.mobile+")"));
+  c.appendChild(el("div","","खाते क्र: "+p.pigmy+(p.branch?" | शाखा: "+p.branch:"")));
+  c.appendChild(el("div","sub",($("pbFrom").value||"सुरुवात")+" ते "+$("pbTo").value));
+  rrow(c,"सुरुवातीची शिल्लक","₹"+p.opening);
+  if(!p.rows.length){
+    c.appendChild(el("div","sub","या तारखांमध्ये व्यवहार नाहीत"));
+  } else {
+    var wrap=el("div","scrollx");
+    var tb=document.createElement("table"); tb.className="pb";
+    var hr=document.createElement("tr");
+    ["तारीख","तपशील","रक्कम","शिल्लक"].forEach(function(h,i){ var th=el("th",i>1?"r":"",h); hr.appendChild(th); });
+    tb.appendChild(hr);
+    p.rows.forEach(function(x){
+      var tr=document.createElement("tr");
+      tr.appendChild(el("td","",x.date));
+      tr.appendChild(el("td","",(x.type==="Collection"?"जमा":"काढले")+" #"+x.receipt));
+      tr.appendChild(el("td","r",(x.type==="Collection"?"+":"-")+x.amount));
+      tr.appendChild(el("td","r",String(x.balance)));
+      tb.appendChild(tr);
+    });
+    wrap.appendChild(tb); c.appendChild(wrap);
+    if(p.more) c.appendChild(el("div","sub","फक्त शेवटचे ५०० व्यवहार दाखवले आहेत"));
+  }
+  rrow(c,"एकूण जमा","₹"+p.totCol);
+  if(p.totWd>0) rrow(c,"एकूण काढले","₹"+p.totWd);
+  c.appendChild(el("div","bal","अखेरची शिल्लक: ₹"+p.closing));
+  v.appendChild(c);
+}
+$("pbBtn").onclick=loadPassbook;
+$("pbPrint").onclick=function(){ window.print(); };
+$("pbBack").onclick=function(){ showTab("C"); if(S.pbMember) pick(S.cur||S.pbMember); };
+
+/* ===== Head Office / Region / Branch डॅशबोर्ड ===== */
+function money(n){ return "₹"+Number(n||0).toLocaleString("en-IN"); }
+function kpi(par, label, val, color){
+  var d=el("div"); d.appendChild(el("span","sub",label));
+  var b=el("b","",val); if(color) b.style.color=color; d.appendChild(b);
+  par.appendChild(d);
+}
+function initDash(){
+  if(!S.hInit){
+    S.hInit=true;
+    $("hFrom").value=todayStr().slice(0,8)+"01"; $("hTo").value=todayStr();
+    $("hBtn").onclick=loadDash;
+    $("hXl").onclick=dashExcel;
+    $("hMonth").onclick=function(){ $("hFrom").value=todayStr().slice(0,8)+"01"; $("hTo").value=todayStr(); loadDash(); };
+    $("hToday").onclick=function(){ $("hFrom").value=todayStr(); $("hTo").value=todayStr(); loadDash(); };
+  }
+  loadDash();
+}
+function loadDash(){
+  $("hOut").innerHTML="लोड होत आहे...";
+  google.script.run.withSuccessHandler(renderDash)
+    .withFailureHandler(function(e){ note("hOut", e.message, false); })
+    .dashboard(S.name, S.pin, $("hFrom").value, $("hTo").value);
+}
+function dashExcel(){
+  var r=S.dash;
+  if(!r){ note("hOut","आधी डॅशबोर्ड पहा",false); return; }
+  if(typeof XLSX==="undefined"){ note("hOut","Excel library लोड झाली नाही. पेज रिफ्रेश करा.",false); return; }
+  var F=["staff","members","newMembers","balance","col","colCount","today","wd","dep","depPending","depPendCount","cash","due","dueMembers","kycPending","kycRejected","unclosed","shahuOpen","shahuNotOpen"];
+  var H=["Staff Count","Members","New Members","Member Balance","Collection (Period)","Collection Count","Today Collection","Withdrawal","Bank Deposit (Period)","Pending Deposit","Pending Deposit Count","Cash With Staff","Due","Due Members","KYC Pending","KYC Rejected","Unclosed Yesterday","Shahu A/c Open","Shahu A/c Not Open"];
+  var W=[22].concat(H.map(function(){ return 16; }));
+  function line(label,o){ return [label].concat(F.map(function(f){ return o[f]; })); }
+  var wb=XLSX.utils.book_new();
+  if(r.regions && r.regions.length){
+    var rr=r.regions.map(function(g){ var a=line(g.region,g); a.splice(1,0,g.branchCount); return a; });
+    var tt=line("TOTAL",r.totals); tt.splice(1,0,r.branches.length); rr.push(tt);
+    XLSX.utils.book_append_sheet(wb, sheetFrom(["Region","Branches"].concat(H), rr, [22,10].concat(H.map(function(){ return 16; }))), "Region-wise");
+  }
+  var br=r.branches.map(function(b){ return line(b.branch,b); });
+  br.push(line("TOTAL",r.totals));
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["Branch"].concat(H), br, W), "Branch-wise");
+  var sh=r.branches.map(function(b){ var tot=(b.shahuOpen||0)+(b.shahuNotOpen||0); return [b.branch,tot,b.shahuOpen,b.shahuNotOpen,tot>0?Math.round(b.shahuOpen/tot*1000)/10:0]; });
+  var st0=r.totals, stt=(st0.shahuOpen||0)+(st0.shahuNotOpen||0);
+  sh.push(["TOTAL",stt,st0.shahuOpen,st0.shahuNotOpen,stt>0?Math.round(st0.shahuOpen/stt*1000)/10:0]);
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["Branch","Total Members","Shahu A/c Open","Shahu A/c Not Open","Open %"], sh, [22,14,16,18,10]), "Shahu Status");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["Date","Collection"], r.trend.map(function(x){ return [x.date,x.col]; }), [14,16]), "Daily Trend");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["Staff","Branch","Collection"], r.top.map(function(x){ return [x.staff,x.branch,x.col]; }), [22,18,16]), "Top Staff");
+  var out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  var url=URL.createObjectURL(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  var a=document.createElement("a"); a.href=url; a.download="Pigmy_Dashboard_"+r.from+"_to_"+r.to+".xlsx";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1000);
+}
+function renderDash(r){
+  S.dash=r;
+  var v=$("hOut"); v.innerHTML="";
+  var t=r.totals;
+  v.appendChild(el("div","ttl",(r.scope==="region" ? r.label+" डॅशबोर्ड - "+r.who : "Head Office डॅशबोर्ड")+"  ("+fmtIso(r.from)+" ते "+fmtIso(r.to)+")"));
+
+  var g=el("div","kpi");
+  kpi(g,"आजची जमा",money(t.today));
+  kpi(g,"कालावधीतील जमा ("+t.colCount+")",money(t.col));
+  kpi(g,"एकूण सदस्य",String(t.members));
+  kpi(g,"नवीन सदस्य",String(t.newMembers));
+  kpi(g,"सदस्यांची एकूण शिल्लक",money(t.balance));
+  kpi(g,"बँकेत भरले",money(t.dep));
+  kpi(g,"स्टाफकडील रोख",money(t.cash), t.cash>0?"#d98a00":"");
+  kpi(g,"एकूण थकबाकी ("+t.dueMembers+" सदस्य)",money(t.due),"#b3261e");
+  kpi(g,"Shahu A/c Open ✔",String(t.shahuOpen));
+  kpi(g,"Shahu A/c Not Open ✖",String(t.shahuNotOpen),"#b3261e");
+  v.appendChild(g);
+
+  var al=[];
+  if(t.depPendCount>0) al.push("🏦 "+t.depPendCount+" बँक जमा पडताळणी प्रलंबित ("+money(t.depPending)+")");
+  if(t.kycPending>0) al.push("🪪 "+t.kycPending+" KYC प्रलंबित");
+  if(t.kycRejected>0) al.push("✖ "+t.kycRejected+" KYC नाकारलेले");
+  if(t.shahuNotOpen>0) al.push("🏦 "+t.shahuNotOpen+" सदस्यांचे Shahu Account Not Open");
+  if(t.unclosed>0) al.push("🕒 काल ("+fmtIso(r.yesterday)+") "+t.unclosed+" स्टाफचा दिवस बंद झालेला नाही");
+  if(al.length){
+    var ca=el("div","card"); ca.appendChild(el("div","ttl","⚠ लक्ष द्या"));
+    al.forEach(function(x){ ca.appendChild(el("div","row",x)); });
+    v.appendChild(ca);
+  }
+
+  var hasRegions = r.regions && r.regions.length>0;
+  if(hasRegions){
+    var cr=el("div","card"); cr.appendChild(el("div","ttl","Region नुसार रिपोर्ट"));
+    var wr=el("div","scrollx"), tr0=document.createElement("table"); tr0.className="pb";
+    var hr0=document.createElement("tr");
+    ["Region","शाखा","जमा","आज","बँकेत","रोख","थकबाकी","KYC प्र.","Shahu Open / Not"].forEach(function(h,i){ hr0.appendChild(el("th",i>0?"r":"",h)); });
+    tr0.appendChild(hr0);
+    r.regions.forEach(function(g2){
+      var tr=document.createElement("tr");
+      tr.appendChild(el("td","",g2.region));
+      tr.appendChild(el("td","r",String(g2.branchCount)));
+      [g2.col,g2.today,g2.dep,g2.cash,g2.due].forEach(function(n){ tr.appendChild(el("td","r",money(n))); });
+      tr.appendChild(el("td","r",String(g2.kycPending)));
+      tr.appendChild(el("td","r",g2.shahuOpen+" / "+g2.shahuNotOpen));
+      tr0.appendChild(tr);
+    });
+    wr.appendChild(tr0); cr.appendChild(wr); v.appendChild(cr);
+  }
+
+  /* Shahu Account Status - शाखानुसार */
+  var cs0=el("div","card"); cs0.appendChild(el("div","ttl","Shahu Account Status (Open / Not Open)"));
+  var stot=(t.shahuOpen||0)+(t.shahuNotOpen||0);
+  rrow(cs0,"Open ✔",t.shahuOpen+(stot>0?" ("+(Math.round(t.shahuOpen/stot*1000)/10)+"%)":""));
+  rrow(cs0,"Not Open ✖",String(t.shahuNotOpen));
+  if(r.branches.length){
+    var wsh=el("div","scrollx"), tsh=document.createElement("table"); tsh.className="pb";
+    var hsh=document.createElement("tr");
+    ["शाखा","एकूण","Open","Not Open"].forEach(function(h,i){ hsh.appendChild(el("th",i>0?"r":"",h)); });
+    tsh.appendChild(hsh);
+    r.branches.slice().sort(function(a,b){ return (b.shahuNotOpen||0)-(a.shahuNotOpen||0); }).forEach(function(b){
+      var tr=document.createElement("tr");
+      tr.appendChild(el("td","",b.branch));
+      tr.appendChild(el("td","r",String((b.shahuOpen||0)+(b.shahuNotOpen||0))));
+      tr.appendChild(el("td","r",String(b.shahuOpen||0)));
+      var nt=el("td","r",String(b.shahuNotOpen||0)); if(b.shahuNotOpen>0) nt.className="r rejected"; tr.appendChild(nt);
+      tsh.appendChild(tr);
+    });
+    wsh.appendChild(tsh); cs0.appendChild(wsh);
+  }
+  cs0.appendChild(el("div","sub","सविस्तर यादी व Excel: रिपोर्ट+ > Shahu Account Status"));
+  v.appendChild(cs0);
+
+  var cb=el("div","card"); cb.appendChild(el("div","ttl","शाखानुसार तुलना"));
+  if(!r.branches.length) cb.appendChild(el("div","sub","नोंद नाही"));
+  else {
+    var wrap=el("div","scrollx"), tb=document.createElement("table"); tb.className="pb";
+    var hr=document.createElement("tr");
+    ["शाखा","जमा","आज","सदस्य (नवीन)","बँकेत","रोख","थकबाकी","KYC प्र.","दिवस बाकी"].forEach(function(h,i){ hr.appendChild(el("th",i>0?"r":"",h)); });
+    tb.appendChild(hr);
+    r.branches.forEach(function(b){
+      var tr=document.createElement("tr");
+      tr.appendChild(el("td","",b.branch+" ("+b.staff+" स्टाफ)"));
+      [b.col,b.today].forEach(function(n){ tr.appendChild(el("td","r",money(n))); });
+      tr.appendChild(el("td","r",b.members+" ("+b.newMembers+")"));
+      [b.dep,b.cash,b.due].forEach(function(n){ tr.appendChild(el("td","r",money(n))); });
+      tr.appendChild(el("td","r",String(b.kycPending)));
+      var u=el("td","r",String(b.unclosed)); if(b.unclosed>0) u.className="r rejected"; tr.appendChild(u);
+      tb.appendChild(tr);
+    });
+    wrap.appendChild(tb); cb.appendChild(wrap);
+  }
+  if(hasRegions){
+    var det=document.createElement("details");
+    var sm=document.createElement("summary");
+    sm.textContent="शाखानुसार तपशील ("+r.branches.length+") - उघडण्यासाठी दाबा";
+    sm.style.cssText="padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;margin:8px 0;font-weight:bold;color:#1a5c3a";
+    det.appendChild(sm); det.appendChild(cb); v.appendChild(det);
+  } else v.appendChild(cb);
+
+  if(r.trend.length){
+    var ct=el("div","card"); ct.appendChild(el("div","ttl","दैनिक जमा (शेवटचे "+r.trend.length+" दिवस)"));
+    var mx=0; r.trend.forEach(function(x){ if(x.col>mx) mx=x.col; });
+    r.trend.forEach(function(x){
+      var row=el("div","row"); row.appendChild(el("span","sub",x.date.slice(0,5)));
+      var bw=el("div"); bw.style.cssText="flex:1;margin:0 8px;align-self:center";
+      var bar=el("div","bar"); bar.style.width=(mx>0?Math.max(2,Math.round(x.col/mx*100)):0)+"%"; bw.appendChild(bar);
+      row.appendChild(bw); row.appendChild(el("b","",money(x.col)));
+      ct.appendChild(row);
+    });
+    v.appendChild(ct);
+  }
+
+  if(r.top.length){
+    var cs=el("div","card"); cs.appendChild(el("div","ttl","टॉप ५ स्टाफ (जमा)"));
+    r.top.forEach(function(x,i){ rrow(cs,(i+1)+". "+x.staff+" ("+x.branch+")",money(x.col)); });
+    v.appendChild(cs);
+  }
+}
+
+/* ===== तारीख शॉर्टकट + रिपोर्ट+ टॅब ===== */
+(function(){
+  function fmt(d){ var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0"+m:m)+"-"+(dd<10?"0"+dd:dd); }
+  function rangeFor(kind){
+    var t=new Date(), a=new Date(t.getFullYear(),t.getMonth(),t.getDate()), b=new Date(a);
+    if(kind==="yesterday"){ a.setDate(a.getDate()-1); b=new Date(a); }
+    else if(kind==="week"){ a.setDate(a.getDate()-((a.getDay()+6)%7)); }
+    else if(kind==="month"){ a.setDate(1); }
+    else if(kind==="last"){ a=new Date(t.getFullYear(),t.getMonth()-1,1); b=new Date(t.getFullYear(),t.getMonth(),0); }
+    return [fmt(a),fmt(b)];
+  }
+  function addShortcuts(beforeEl, fromId, toId, run, single){
+    var box=el("div","tabs");
+    var items=[["आज","today"],["काल","yesterday"]];
+    if(!single) items=items.concat([["या आठवड्याचे","week"],["या महिन्याचे","month"],["मागील महिना","last"]]);
+    items.forEach(function(x){
+      var b=el("button","grey",x[0]); b.type="button";
+      b.onclick=function(){
+        var r=rangeFor(x[1]);
+        $(fromId).value=r[0];
+        if(toId) $(toId).value=r[1];
+        run();
+      };
+      box.appendChild(b);
+    });
+    beforeEl.parentNode.insertBefore(box,beforeEl);
+  }
+  addShortcuts($("rBtn"),"rFrom","rTo",runReport,false);
+  addShortcuts($("uToday").parentNode,"uFrom","uTo",loadDue,false);
+  addShortcuts($("dcBtn"),"dcDate",null,loadDay,true);
+
+  /* ----- रिपोर्ट+ टॅब ----- */
+  var tb=el("button","","रिपोर्ट+"); tb.id="tabX"; tb.type="button";
+  $("mainTabs").appendChild(tb);
+  var v=el("div","hide"); v.id="xView";
+  $("reportView").parentNode.appendChild(v);
+  v.innerHTML=
+    '<label>रिपोर्ट प्रकार</label>'+
+    '<select id="xType">'+
+    '<option value="inactive">निष्क्रिय सदस्य (जमा बंद झालेले)</option>'+
+    '<option value="eff">स्टाफ कलेक्शन कार्यक्षमता %</option>'+
+    '<option value="ageing">थकबाकी Ageing + WhatsApp रिमाइंडर</option>'+
+    '<option value="missing">Missing Payment (दिवसाची न आलेली जमा)</option>'+
+    '<option value="daily">दैनिक कलेक्शन (सदस्य x तारीख)</option>'+
+    '<option value="shahu">Shahu Account Status (Open / Not Open)</option>'+
+    '<option value="kyc">KYC स्थिती सारांश</option>'+
+    '<option value="cash">रोख रिपोर्ट (Cash Report)</option>'+
+    '</select>'+
+    '<div id="xInBox"><label>गेल्या किती दिवसांत जमा नाही?</label>'+
+    '<select id="xDays"><option value="3">३ दिवस</option><option value="7" selected>७ दिवस</option><option value="15">१५ दिवस</option><option value="30">३० दिवस</option><option value="60">६० दिवस</option></select></div>'+
+    '<div id="xEffBox" class="hide"><div class="two"><div><label>पासून</label><input id="xFrom" type="date"></div><div><label>पर्यंत</label><input id="xTo" type="date"></div></div></div>'+
+    '<div id="xMissBox" class="hide"><label>तारीख</label><input id="xDate" type="date"><div class="two"><button id="xMToday" class="grey" type="button">आज</button><button id="xMYest" class="grey" type="button">काल</button></div></div>'+
+    '<div id="xShBox" class="hide"><label>Shahu Account Status (यादी फिल्टर)</label>'+
+    '<select id="xShSt"><option value="">सर्व (Open + Not Open)</option><option value="Open">फक्त Open</option><option value="Not Open">फक्त Not Open</option></select></div>'+
+    '<div id="xBranchBox"><label>शाखा</label><select id="xBranch"><option value="">सर्व शाखा</option></select></div>'+
+    '<button id="xBtn" type="button">रिपोर्ट पहा</button>'+
+    '<button id="xExcelBtn" type="button" class="blue">Excel डाउनलोड</button>'+
+    '<div id="xOut"></div>';
+
+  addShortcuts($("xBtn"),"xFrom","xTo",xRun,false);
+  var xShort=$("xBtn").previousSibling; xShort.id="xShort"; xShort.className="tabs hide";
+
+  var _st=showTab;
+  showTab=function(t){
+    _st(t);
+    $("tabX").className = hiddenTab("X") ? "hide" : (t==="X" ? "on" : "");
+    $("xView").className=(t==="X"?"":"hide");
+    if(t==="X") xInit();
+  };
+  tb.onclick=function(){ showTab("X"); };
+
+  var xInited=false;
+  /* Role नुसार रिपोर्ट प्रकार: Accounts = रोख रिपोर्ट + दैनिक कलेक्शन + Shahu Status, KYC = फक्त KYC सारांश */
+  function xRoleOpts(){
+    var sel=$("xType");
+    var allow = isKycUser() ? ["kyc"] : (isAcct() ? ["cash","daily","shahu"] : null), first="";
+    for(var i=0;i<sel.options.length;i++){
+      var o=sel.options[i], ok=!allow || allow.indexOf(o.value)>=0;
+      o.disabled=!ok; o.hidden=!ok;
+      if(ok && !first) first=o.value;
+    }
+    if(allow && allow.indexOf(sel.value)<0) sel.value=first;
+  }
+  function xInit(){
+    if(!xInited){
+      xInited=true;
+      $("xFrom").value=rangeFor("month")[0]; $("xTo").value=rangeFor("today")[0];
+      $("xType").onchange=xToggle;
+      $("xBtn").onclick=xRun;
+      $("xExcelBtn").onclick=xExcel;
+      $("xDate").value=rangeFor("today")[0];
+      $("xMToday").onclick=function(){ $("xDate").value=rangeFor("today")[0]; xRun(); };
+      $("xMYest").onclick=function(){ $("xDate").value=rangeFor("yesterday")[0]; xRun(); };
+    }
+    $("xBranchBox").className=isAll()?"":"hide";
+    xRoleOpts();
+    xToggle();
+  }
+  function xToggle(){
+    var t=$("xType").value;
+    $("xInBox").className=(t==="inactive"?"":"hide");
+    $("xEffBox").className=(t==="eff"||t==="cash"||t==="daily"?"":"hide");
+    $("xShort").className=(t==="eff"||t==="cash"||t==="daily"?"tabs":"tabs hide");
+    $("xMissBox").className=(t==="missing"?"":"hide");
+    $("xShBox").className=(t==="shahu"?"":"hide");
+    $("xOut").innerHTML="";
+  }
+  function fillB(r){ if(r.scope==="all") fillBranches(r.allBranches,"xBranch"); }
+  function xRun(){
+    var t=$("xType").value, br=$("xBranch").value;
+    $("xOut").innerHTML="लोड होत आहे...";
+    var run=google.script.run.withFailureHandler(function(e){ note("xOut",e.message,false); });
+    if(t==="inactive") run.withSuccessHandler(function(r){ fillB(r); renderInactive(r); }).inactiveReport(S.name,S.pin,$("xDays").value,br);
+    else if(t==="eff") run.withSuccessHandler(function(r){ fillB(r); renderEff(r); }).efficiencyReport(S.name,S.pin,$("xFrom").value,$("xTo").value,br);
+    else if(t==="ageing") run.withSuccessHandler(function(r){ fillB(r); renderAgeing(r); }).ageingReport(S.name,S.pin,br);
+    else if(t==="missing") run.withSuccessHandler(function(r){ fillB(r); renderMissing(r); }).missingReport(S.name,S.pin,$("xDate").value,br);
+    else if(t==="daily") run.withSuccessHandler(function(r){ fillB(r); renderDaily(r); }).dailyMatrixReport(S.name,S.pin,$("xFrom").value,$("xTo").value,br);
+    else if(t==="shahu") run.withSuccessHandler(function(r){ fillB(r); renderShahu(r); }).shahuReport(S.name,S.pin,br,$("xShSt").value);
+    else if(t==="kyc") run.withSuccessHandler(function(r){ fillB(r); renderKycSum(r); }).kycSummary(S.name,S.pin,br);
+    else run.withSuccessHandler(function(r){ fillB(r); renderCash(r); }).cashReport(S.name,S.pin,$("xFrom").value,$("xTo").value,br);
+  }
+
+  function saveWb(wb, fname){
+    var out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+    var url=URL.createObjectURL(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    var a=document.createElement("a"); a.href=url; a.download=fname.replace(/[^A-Za-z0-9_.-]/g,"");
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1000);
+  }
+  function addSheet(wb, name, headers, rows, widths){ XLSX.utils.book_append_sheet(wb, sheetFrom(headers, rows, widths), name); }
+  function xExcel(){
+    var t=$("xType").value, br=$("xBranch").value, b=$("xExcelBtn");
+    if(typeof XLSX==="undefined"){ note("xOut","Excel library लोड झाली नाही. इंटरनेट तपासून पेज रिफ्रेश करा.",false); return; }
+    b.disabled=true; b.textContent="Excel तयार होत आहे...";
+    function reset(){ b.disabled=false; b.textContent="Excel डाउनलोड"; }
+    var run=google.script.run.withFailureHandler(function(e){ reset(); note("xOut",e.message,false); });
+    function done(fn){
+      return function(r){
+        reset();
+        try{ fillB(r); var wb=XLSX.utils.book_new(); fn(wb,r); saveWb(wb,"Pigmy_"+t+"_"+todayStr()+".xlsx"); }
+        catch(e){ note("xOut","Excel तयार करता आली नाही: "+e.message,false); }
+      };
+    }
+    if(t==="inactive") run.withSuccessHandler(done(function(wb,r){
+      addSheet(wb,"Inactive Members",["ID","Name","Mobile","Alt Mobile","Pigmy A/c","Branch","Staff","Balance","Daily Amount","Last Paid","Days Inactive","Never Paid"],
+        r.rows.map(function(x){ return [x.id,x.name,x.mobile,x.alt,x.pigmy,x.branch,x.staff,x.balance,x.daily,x.lastPaid,x.since,x.never?"Yes":"No"]; }),
+        [8,22,14,14,12,14,16,12,12,14,14,10]);
+    })).inactiveReport(S.name,S.pin,$("xDays").value,br,true);
+    else if(t==="eff") run.withSuccessHandler(done(function(wb,r){
+      var rows=r.rows.map(function(x){ return [x.staff,x.branch,x.members,x.expected,x.paid,x.pct]; });
+      rows.push(["TOTAL","",r.totals.members,r.totals.expected,r.totals.paid,r.totals.pct]);
+      addSheet(wb,"Efficiency",["Staff","Branch","Members","Expected","Paid","Efficiency %"],rows,[20,16,10,14,14,14]);
+    })).efficiencyReport(S.name,S.pin,$("xFrom").value,$("xTo").value,br);
+    else if(t==="ageing") run.withSuccessHandler(done(function(wb,r){
+      var s=r.buckets.map(function(x){ return [x.label,x.count,x.due]; });
+      s.push(["TOTAL",r.totals.members,r.totals.due]);
+      addSheet(wb,"Ageing Summary",["Bucket","Members","Due Amount"],s,[16,12,14]);
+      addSheet(wb,"Ageing Details",["ID","Name","Mobile","Alt Mobile","Pigmy A/c","Branch","Staff","Daily Amount","Due","Missed Days","Bucket","Last Paid"],
+        r.rows.map(function(x){ return [x.id,x.name,x.mobile,x.alt,x.pigmy,x.branch,x.staff,x.daily,x.due,x.missed,r.buckets[x.bucket].label,x.lastPaid]; }),
+        [8,22,14,14,12,14,16,12,12,12,14,14]);
+    })).ageingReport(S.name,S.pin,br,true);
+    else if(t==="missing") run.withSuccessHandler(done(function(wb,r){
+      addSheet(wb,"Missing Payment",["ID","Name","Mobile","Alt Mobile","Pigmy A/c","Branch","Staff","Daily Amount","Paid That Day","Missing","Last Paid"],
+        r.rows.map(function(x){ return [x.id,x.name,x.mobile,x.alt,x.pigmy,x.branch,x.staff,x.daily,x.paidToday,x.missing,x.lastPaid]; }),
+        [8,22,14,14,12,14,16,12,14,12,14]);
+    })).missingReport(S.name,S.pin,$("xDate").value,br,true);
+    else if(t==="daily") run.withSuccessHandler(done(function(wb,r){
+      var hd=["Sr No","Region Name","Branch Name","Staff Name","Member Name","Member Mobile Number","Pigmi Account Number","Pigmi Start Date","Shahu Branch Name","Shahu Account Number","Shahu Account Open Date","Daily Amt","Total Collection Balnace","Shahu Account Status"].concat(r.dates).concat(["Total (Period)"]);
+      var body=r.rows.map(function(x){ return [x.sr,x.region,x.branch,x.staff,x.name,x.mobile,x.pigmy,x.start,x.shahuBranch,x.shahuAcc,x.shahuOpenDate,x.daily,x.balance,x.status].concat(x.days).concat([x.total]); });
+      body.push(["","","","","TOTAL","","","","","","","","",""].concat(r.dayTotals).concat([r.grand]));
+      var wd=[8,20,18,18,24,16,18,14,20,20,16,10,14,14].concat(r.dates.map(function(){ return 10; })).concat([14]);
+      addSheet(wb,"Daily Collection",hd,body,wd);
+
+      /* Region-wise शीट */
+      var rh=["Region Name","Branches","Members","Paid Members","Daily Amt (Sum)","Total Collection Balance"].concat(r.dates).concat(["Total (Period)"]);
+      var rb=(r.regions||[]).map(function(g){ return [g.region,g.branchCount,g.members,g.paidMembers,g.daily,g.balance].concat(g.days).concat([g.total]); });
+      var sb=0, sm=0, sp=0, sd=0, sbal=0;
+      (r.regions||[]).forEach(function(g){ sb+=g.branchCount; sm+=g.members; sp+=g.paidMembers; sd+=g.daily; sbal+=g.balance; });
+      rb.push(["TOTAL",sb,sm,sp,Math.round(sd*100)/100,Math.round(sbal*100)/100].concat(r.dayTotals).concat([r.grand]));
+      var rw=[24,10,10,14,16,20].concat(r.dates.map(function(){ return 10; })).concat([14]);
+      addSheet(wb,"Region-wise",rh,rb,rw);
+    })).dailyMatrixReport(S.name,S.pin,$("xFrom").value,$("xTo").value,br,true);
+    else if(t==="shahu") run.withSuccessHandler(done(function(wb,r){
+      var tt=r.totals, pc=function(o,tot){ return tot>0 ? Math.round(o/tot*1000)/10 : 0; };
+      addSheet(wb,"Status Summary",["Status","Members","Percent %"],[["Open",tt.open,pc(tt.open,tt.total)],["Not Open",tt.notOpen,pc(tt.notOpen,tt.total)],["TOTAL",tt.total,100]],[16,12,12]);
+      var rg=r.regions.map(function(x){ return [x.region,x.branchCount,x.total,x.open,x.notOpen,pc(x.open,x.total)]; });
+      rg.push(["TOTAL","",tt.total,tt.open,tt.notOpen,pc(tt.open,tt.total)]);
+      addSheet(wb,"Region-wise",["Region","Branches","Total Members","Account Open","Account Not Open","Open %"],rg,[24,10,14,14,16,10]);
+      var bw=r.branches.map(function(x){ return [x.branch,x.region,x.total,x.open,x.notOpen,pc(x.open,x.total)]; });
+      bw.push(["TOTAL","",tt.total,tt.open,tt.notOpen,pc(tt.open,tt.total)]);
+      addSheet(wb,"Branch-wise",["Branch","Region","Total Members","Account Open","Account Not Open","Open %"],bw,[22,22,14,14,16,10]);
+      addSheet(wb,"Shahu Branch-wise (Open)",["Shahu Branch","Open Accounts"],r.shahuBranches.map(function(x){ return [x.shahuBranch,x.open]; }),[24,16]);
+      var hd=["ID","Name","Mobile","Alt Mobile","Pigmy A/c","Daily Amount","Branch","Region","Staff","Shahu Branch Name","Shahu Pigmy A/c No","Shahu Account Open Date","Shahu Account Status"];
+      var mp=function(x){ return [x.id,x.name,x.mobile,x.alt,x.pigmy,x.daily,x.branch,x.region,x.staff,x.shahuBranch,x.shahuAcc,x.shahuOpenDate,x.status]; };
+      var wd=[8,22,14,14,12,14,16,22,16,20,18,18];
+      var all=r.rows;
+      addSheet(wb,"All Members",hd,all.map(mp),wd);
+      addSheet(wb,"Account Open",hd,all.filter(function(x){ return x.status==="Open"; }).map(mp),wd);
+      addSheet(wb,"Account Not Open",hd,all.filter(function(x){ return x.status!=="Open"; }).map(mp),wd);
+    })).shahuReport(S.name,S.pin,br,$("xShSt").value,true);
+    else if(t==="kyc") run.withSuccessHandler(done(function(wb,r){
+      var s=r.staff.map(function(x){ return [x.staff,x.branch,x.total,x.Pending,x.Verified,x.Rejected,x.incomplete]; });
+      s.push(["TOTAL","",r.totals.total,r.totals.Pending,r.totals.Verified,r.totals.Rejected,r.totals.incomplete]);
+      addSheet(wb,"KYC Summary",["Staff","Branch","Total","Pending","Verified","Rejected","Incomplete Docs"],s,[20,16,10,10,10,10,16]);
+      addSheet(wb,"Incomplete Docs",["ID","Name","Mobile","Staff","Missing"],r.incomplete.map(function(x){ return [x.id,x.name,x.mobile,x.staff,x.missing]; }),[8,22,14,16,50]);
+      addSheet(wb,"Rejected KYC",["ID","Name","Mobile","Staff","Reason"],r.rejected.map(function(x){ return [x.id,x.name,x.mobile,x.staff,x.reason]; }),[8,22,14,16,50]);
+    })).kycSummary(S.name,S.pin,br,true);
+    else run.withSuccessHandler(done(function(wb,r){
+      var tt=r.totals;
+      var s=r.rows.map(function(x){ return [x.staff,x.branch,x.opening,x.colCount,x.col,x.depVer,x.depPend,x.depRej,x.closing,x.wd,x.closedDays,x.diff]; });
+      s.push(["TOTAL","",tt.opening,tt.colCount,tt.col,tt.depVer,tt.depPend,tt.depRej,tt.closing,tt.wd,tt.closedDays,tt.diff]);
+      addSheet(wb,"Cash Staff-wise",["Staff","Branch","Opening Cash","Collection Count","Collection","Bank Deposit (Verified)","Bank Deposit (Pending)","Rejected Deposit","Closing Cash In Hand","Withdrawal (info)","Days Closed","Day-close Difference"],s,[20,16,14,14,14,20,20,16,18,16,12,18]);
+      addSheet(wb,"Cash Daily",["Date","Collection","Bank Deposit","Withdrawal"],r.daily.map(function(z){ return [z.date,z.col,z.dep,z.wd]; }),[14,14,14,14]);
+    })).cashReport(S.name,S.pin,$("xFrom").value,$("xTo").value,br);
+  }
+
+  function renderCash(r){
+    var o=$("xOut"); o.innerHTML="";
+    var t=r.totals;
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","रोख रिपोर्ट ("+r.from+" ते "+r.to+")"));
+    rrow(c0,"सुरुवातीची रोख","₹"+t.opening);
+    rrow(c0,"जमा ("+t.colCount+" नोंदी)","₹"+t.col);
+    rrow(c0,"बँकेत भरले - पडताळले","₹"+t.depVer);
+    rrow(c0,"बँकेत भरले - प्रलंबित","₹"+t.depPend);
+    if(t.depRej>0) rrow(c0,"नाकारलेले बँक जमा (रोखीत परत)","₹"+t.depRej);
+    if(t.wd>0) rrow(c0,"काढले (माहितीसाठी)","₹"+t.wd);
+    c0.appendChild(el("div","bal","हातातील रोख: ₹"+t.closing));
+    if(t.closedDays>0){
+      var dtxt = t.diff===0 ? "दिवस समाप्ती ताळमेळ बरोबर ✔" : (t.diff>0 ? "दिवस समाप्ती: एकूण जास्त ₹"+t.diff : "दिवस समाप्ती: एकूण कमी ₹"+Math.abs(t.diff));
+      c0.appendChild(el("div","msg "+(t.diff===0?"ok":"err"), dtxt+" ("+t.closedDays+" दिवस बंद)"));
+    }
+    c0.appendChild(el("div","sub","रोख मोजणी "+r.startDate+" पासून. हातातील रोख = सुरुवातीची + जमा - बँकेत भरले."));
+    o.appendChild(c0);
+    if(!r.rows.length){ o.appendChild(el("div","sub","नोंद नाही")); return; }
+    var c1=el("div","card");
+    c1.appendChild(el("div","ttl","स्टाफनुसार रोख"));
+    r.rows.forEach(function(x){
+      c1.appendChild(el("div","ttl",x.staff+(x.branch?" ("+x.branch+")":"")));
+      rrow(c1,"सुरुवातीची रोख","₹"+x.opening);
+      rrow(c1,"जमा ("+x.colCount+")","₹"+x.col);
+      rrow(c1,"बँकेत भरले (पडताळले / प्रलंबित)","₹"+x.depVer+" / ₹"+x.depPend);
+      rrow(c1,"हातातील रोख","₹"+x.closing);
+      if(x.closedDays>0) c1.appendChild(el("div", x.diff===0?"sub":"sub rejected", "दिवस बंद: "+x.closedDays+" | फरक: "+(x.diff===0?"नाही ✔":(x.diff>0?"जास्त ₹"+x.diff:"कमी ₹"+Math.abs(x.diff)))));
+    });
+    o.appendChild(c1);
+    if(r.daily.length){
+      var c2=el("div","card");
+      c2.appendChild(el("div","ttl","दिवसनिहाय"));
+      r.daily.forEach(function(z){
+        rrow(c2,z.date,"जमा ₹"+z.col+" | बँकेत ₹"+z.dep);
+      });
+      o.appendChild(c2);
+    }
+  }
+  function tel(par,num,label){ var a=el("a","",label); a.href="tel:"+num; a.style.marginRight="12px"; par.appendChild(a); }
+
+  function renderInactive(r){
+    var o=$("xOut"); o.innerHTML="";
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","निष्क्रिय सदस्य - गेल्या "+r.days+" दिवसांत जमा नाही"));
+    rrow(c0,"एकूण निष्क्रिय सदस्य",String(r.total));
+    if(r.total>r.rows.length) c0.appendChild(el("div","sub","पहिले "+r.rows.length+" दाखवले आहेत (सर्वात जास्त दिवसांपासून बंद आधी)"));
+    o.appendChild(c0);
+    if(!r.rows.length){ o.appendChild(el("div","sub","सर्व सदस्य सक्रिय आहेत 👍")); return; }
+    r.rows.forEach(function(x){
+      var it=el("div","item");
+      it.appendChild(el("div","",x.id+" - "+x.name+"  A/c: "+x.pigmy));
+      it.appendChild(el("div","rejected", x.never ? "कधीच जमा केलेले नाही ("+x.since+" दिवसांपासून नोंदणी)" : x.since+" दिवस जमा नाही (शेवटचे: "+x.lastPaid+")"));
+      it.appendChild(el("div","sub","शिल्लक ₹"+x.balance+" | रोज ₹"+x.daily));
+      it.appendChild(el("div","sub","स्टाफ: "+x.staff+(x.branch?" ("+x.branch+")":"")));
+      tel(it,x.mobile,"📞 "+x.mobile);
+      if(x.alt) tel(it,x.alt,"📞 "+x.alt+" (पर्यायी)");
+      o.appendChild(it);
+    });
+  }
+
+  function renderEff(r){
+    var o=$("xOut"); o.innerHTML="";
+    var t=r.totals;
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","कलेक्शन कार्यक्षमता ("+r.from+" ते "+r.to+")"));
+    rrow(c0,"स्टाफ",String(r.rows.length));
+    rrow(c0,"सदस्य",String(t.members));
+    rrow(c0,"अपेक्षित जमा","₹"+t.expected);
+    rrow(c0,"प्रत्यक्ष जमा","₹"+t.paid);
+    c0.appendChild(el("div","bal","एकूण कार्यक्षमता: "+t.pct+"%"));
+    o.appendChild(c0);
+    if(!r.rows.length){ o.appendChild(el("div","sub","कोणताही स्टाफ सापडला नाही (Staff शीट तपासा)")); return; }
+    r.rows.forEach(function(x){
+      var col = x.pct>=90 ? "#1a5c3a" : (x.pct>=60 ? "#d98a00" : "#b3261e");
+      var it=el("div","item");
+      var h=el("div","row"); h.appendChild(el("span","",x.staff+(x.branch?" ("+x.branch+")":""))); var b=el("b","",x.pct+"%"); b.style.color=col; h.appendChild(b);
+      it.appendChild(h);
+      var bar=el("div"); bar.style.cssText="height:8px;background:#e3e7ea;border-radius:4px;margin:4px 0";
+      var fill=el("div"); fill.style.cssText="height:8px;border-radius:4px;background:"+col+";width:"+Math.min(100,x.pct)+"%";
+      bar.appendChild(fill); it.appendChild(bar);
+      it.appendChild(el("div","sub","सदस्य "+x.members+" | अपेक्षित ₹"+x.expected+" | जमा ₹"+x.paid));
+      if(x.members===0) it.appendChild(el("div","sub rejected","⚠ या कालावधीत मोजण्यासारखे सदस्य नाहीत (सदस्य नाहीत / रोजची रक्कम किंवा सुरुवात तारीख भरलेली नाही)"));
+      o.appendChild(it);
+    });
+    o.appendChild(el("div","sub","🟢 ९०%+ चांगले | 🟠 ६०-८९% मध्यम | 🔴 ६०% पेक्षा कमी"));
+  }
+
+  function remindUrl(x, org, phone){
+    var L=["नमस्कार "+x.name+" जी, 🙏", ""];
+    if(x.missed<=1){
+      L.push("आपल्या पिग्मी खाते क्र "+x.pigmy+" मध्ये ठरलेली रक्कम अजून जमा झालेली नाही.");
+    } else {
+      L.push("आपल्या पिग्मी खाते क्र "+x.pigmy+" मध्ये गेल्या "+x.missed+" दिवसांची रक्कम जमा झालेली नाही.");
+    }
+    L.push("");
+    L.push("रोजची रक्कम: ₹"+x.daily);
+    L.push("जमा न झालेली रक्कम: ₹"+x.due);
+    if(x.lastPaid && x.lastPaid!=="-") L.push("शेवटचे जमा: "+x.lastPaid);
+    L.push("");
+    L.push("कृपया सोयीनुसार लवकरात लवकर रक्कम जमा करावी. नियमित बचतीमुळे आपले खाते सक्रिय राहते.");
+    if(phone) L.push("काही अडचण असल्यास संपर्क: "+phone);
+    L.push("");
+    L.push("धन्यवाद! 🙏");
+    L.push("- "+org);
+    var num=String(x.mobile).replace(/[^0-9]/g,"");
+    if(num.length===10) num="91"+num;
+    return "https://wa.me/"+num+"?text="+L.map(encodeURIComponent).join("%0A");
+  }
+  function renderAgeing(r){
+    var o=$("xOut"); o.innerHTML="";
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","थकबाकी Ageing (आजपर्यंत)"));
+    rrow(c0,"थकबाकी असलेले सदस्य",String(r.totals.members));
+    rrow(c0,"एकूण थकबाकी","₹"+r.totals.due);
+    r.buckets.forEach(function(b){ rrow(c0,b.label+" ("+b.count+" सदस्य)","₹"+b.due); });
+    if(r.noDaily>0) c0.appendChild(el("div","sub","⚠ "+r.noDaily+" सदस्यांची रोजची रक्कम भरलेली नाही - ते यादीत नाहीत"));
+    if(r.total>r.rows.length) c0.appendChild(el("div","sub","पहिले "+r.rows.length+" सदस्य दाखवले आहेत (जास्त दिवस थकलेले आधी)"));
+    o.appendChild(c0);
+    if(!r.rows.length){ o.appendChild(el("div","sub","कोणतीही थकबाकी नाही 👍")); return; }
+    var lastB=-1;
+    r.rows.forEach(function(x){
+      if(x.bucket!==lastB){ lastB=x.bucket; o.appendChild(el("div","ttl",r.buckets[x.bucket].label)); }
+      var it=el("div","item");
+      it.appendChild(el("div","",x.id+" - "+x.name+"  A/c: "+x.pigmy));
+      it.appendChild(el("div","rejected","थकबाकी ₹"+x.due+" (~"+x.missed+" दिवस)"));
+      it.appendChild(el("div","sub","रोज ₹"+x.daily+" | शेवटचे जमा: "+x.lastPaid));
+      it.appendChild(el("div","sub","स्टाफ: "+x.staff+(x.branch?" ("+x.branch+")":"")));
+      tel(it,x.mobile,"📞 "+x.mobile);
+      if(x.alt) tel(it,x.alt,"📞 "+x.alt+" (पर्यायी)");
+      var w=el("a","wabtn","WhatsApp रिमाइंडर पाठवा");
+      w.href=remindUrl(x,r.org,r.orgPhone); w.target="_blank"; w.rel="noopener";
+      it.appendChild(w);
+      o.appendChild(it);
+    });
+  }
+
+  function renderMissing(r){
+    var o=$("xOut"); o.innerHTML="";
+    var t=r.totals;
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","Missing Payment - "+fmtIso(r.date)));
+    rrow(c0,"जमा अपेक्षित असलेले सदस्य",String(t.eligible));
+    rrow(c0,"अपेक्षित जमा","₹"+t.expected);
+    rrow(c0,"प्रत्यक्ष जमा","₹"+t.paid);
+    if(r.noStart>0) c0.appendChild(el("div","sub rejected","⚠ "+r.noStart+" सदस्यांची सुरुवात तारीख भरलेली नाही - ते या रिपोर्टमध्ये नाहीत"));
+    rrow(c0,"जमा न केलेले सदस्य",String(t.missingCount));
+    c0.appendChild(el("div","bal","Missing रक्कम: ₹"+t.missing));
+    if(r.total>r.rows.length) c0.appendChild(el("div","sub","पहिले "+r.rows.length+" सदस्य दाखवले आहेत; पूर्ण यादी Excel मध्ये"));
+    o.appendChild(c0);
+    if(r.staff.length>0 && r.scope==="all"){
+      var c1=el("div","card"); c1.appendChild(el("div","ttl","स्टाफनुसार Missing"));
+      r.staff.forEach(function(s){ rrow(c1,s.staff+(s.branch?" ("+s.branch+")":"")+" - "+s.missingCount+"/"+s.eligible,"₹"+s.missing); });
+      o.appendChild(c1);
+    }
+    if(!r.rows.length){ o.appendChild(el("div","sub","सर्वांची जमा झाली 👍")); return; }
+    var lastS=null;
+    r.rows.forEach(function(x){
+      if(x.staff!==lastS){ lastS=x.staff; o.appendChild(el("div","ttl","स्टाफ: "+x.staff)); }
+      var it=el("div","item");
+      it.appendChild(el("div","",x.id+" - "+x.name+"  A/c: "+x.pigmy));
+      it.appendChild(el("div","rejected","Missing ₹"+x.missing+(x.partial?" (अर्धवट भरले ₹"+x.paidToday+")":"")));
+      it.appendChild(el("div","sub","रोज ₹"+x.daily+" | शेवटचे जमा: "+x.lastPaid+(x.branch?" | "+x.branch:"")));
+      tel(it,x.mobile,"📞 "+x.mobile);
+      if(x.alt) tel(it,x.alt,"📞 "+x.alt+" (पर्यायी)");
+      var w=el("a","wabtn","WhatsApp रिमाइंडर पाठवा");
+      w.href=remindUrl({name:x.name,pigmy:x.pigmy,missed:1,daily:x.daily,due:x.missing,lastPaid:x.lastPaid,mobile:x.mobile},r.org,r.orgPhone);
+      w.target="_blank"; w.rel="noopener";
+      it.appendChild(w);
+      o.appendChild(it);
+    });
+  }
+
+  /* दैनिक कलेक्शन (सदस्य x तारीख) + Region-wise */
+  function renderDaily(r){
+    var o=$("xOut"); o.innerHTML="";
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","दैनिक कलेक्शन - "+fmtIso(r.from)+" ते "+fmtIso(r.to)));
+    rrow(c0,"एकूण सदस्य",String(r.total));
+    rrow(c0,"जमा केलेले सदस्य",String(r.paidMembers));
+    c0.appendChild(el("div","bal","एकूण जमा: ₹"+r.grand));
+    if(r.total>r.rows.length) c0.appendChild(el("div","sub","पहिले "+r.rows.length+" सदस्य दाखवले आहेत; पूर्ण यादी Excel मध्ये"));
+    o.appendChild(c0);
+    if(!r.rows.length){ o.appendChild(el("div","sub","नोंद नाही")); return; }
+
+    /* Region नुसार */
+    if(r.regions && r.regions.length){
+      var cg=el("div","card"); cg.appendChild(el("div","ttl","Region नुसार दैनिक कलेक्शन"));
+      var wg=el("div","scrollx"), tg=document.createElement("table"); tg.className="pb";
+      var hg=document.createElement("tr");
+      ["Region","शाखा","सदस्य","जमा सदस्य","एकूण जमा"].forEach(function(h,i){ hg.appendChild(el("th",i>0?"r":"",h)); });
+      tg.appendChild(hg);
+      r.regions.forEach(function(g){
+        var tr=document.createElement("tr");
+        tr.appendChild(el("td","",g.region));
+        tr.appendChild(el("td","r",String(g.branchCount)));
+        tr.appendChild(el("td","r",String(g.members)));
+        tr.appendChild(el("td","r",String(g.paidMembers)));
+        tr.appendChild(el("td","r","₹"+g.total));
+        tg.appendChild(tr);
+      });
+      wg.appendChild(tg); cg.appendChild(wg);
+      cg.appendChild(el("div","sub","तारखेनुसार Region रक्कम Excel मधील Region-wise शीटमध्ये मिळेल."));
+      o.appendChild(cg);
+    }
+
+    var c1=el("div","card"); c1.appendChild(el("div","ttl","सदस्य x तारीख"));
+    var wrap=el("div","scrollx"), tb=document.createElement("table"); tb.className="pb";
+    var hr=document.createElement("tr");
+    ["Sr","शाखा","सदस्य","मोबाईल","पिग्मी A/c","पिग्मी सुरुवात","Shahu शाखा","Shahu A/c","रोज ₹","शिल्लक"]
+      .concat(r.dates.map(function(d){ return d.slice(0,5); })).concat(["एकूण"])
+      .forEach(function(h,i){ hr.appendChild(el("th",i>7?"r":"",h)); });
+    tb.appendChild(hr);
+    r.rows.forEach(function(x){
+      var tr=document.createElement("tr");
+      tr.appendChild(el("td","",String(x.sr)));
+      tr.appendChild(el("td","",x.branch));
+      tr.appendChild(el("td","",x.name));
+      tr.appendChild(el("td","",x.mobile));
+      tr.appendChild(el("td","",x.pigmy));
+      tr.appendChild(el("td","",x.start));
+      tr.appendChild(el("td","",x.shahuBranch));
+      tr.appendChild(el("td","",x.shahuAcc));
+      tr.appendChild(el("td","",x.shahuOpenDate ? fmtIso(x.shahuOpenDate) : "-"));
+      tr.appendChild(el("td","r",String(x.daily)));
+      tr.appendChild(el("td","r",String(x.balance)));
+      x.days.forEach(function(n){ tr.appendChild(el("td","r",n?String(n):"-")); });
+      tr.appendChild(el("td","r",String(x.total)));
+      tb.appendChild(tr);
+    });
+    var tt=document.createElement("tr");
+    for(var k=0;k<11;k++) tt.appendChild(el("td","",k===2?"TOTAL":""));
+    r.dayTotals.forEach(function(n){ tt.appendChild(el("td","r",String(n))); });
+    tt.appendChild(el("td","r",String(r.grand)));
+    tt.style.fontWeight="bold";
+    tb.appendChild(tt);
+    wrap.appendChild(tb); c1.appendChild(wrap); o.appendChild(c1);
+    o.appendChild(el("div","sub","संपूर्ण यादी (सर्व सदस्य) Excel डाउनलोड मध्ये मिळेल."));
+  }
+
+  /* Shahu Account Status (Open / Not Open) */
+  function renderShahu(r){
+    var o=$("xOut"); o.innerHTML="";
+    var t=r.totals;
+    function pc(a,b){ return b>0 ? (Math.round(a/b*1000)/10)+"%" : "0%"; }
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","Shahu Account Status"));
+    rrow(c0,"एकूण सदस्य",String(t.total));
+    rrow(c0,"Account Open ✔",t.open+" ("+pc(t.open,t.total)+")");
+    rrow(c0,"Account Not Open ✖",t.notOpen+" ("+pc(t.notOpen,t.total)+")");
+    c0.appendChild(el("div","bal","Open: "+pc(t.open,t.total)));
+    c0.appendChild(el("div","sub","Open = Shahu Branch + A/c No भरलेले (किंवा Admin ने Open केलेले). Excel मध्ये Open / Not Open वेगळ्या शीटमध्ये मिळतात."));
+    o.appendChild(c0);
+
+    if(r.scope==="all" && r.regions.length){
+      var c1=el("div","card"); c1.appendChild(el("div","ttl","Region नुसार"));
+      r.regions.forEach(function(x){
+        c1.appendChild(el("div","ttl",x.region+" ("+x.branchCount+" शाखा)"));
+        rrow(c1,"एकूण / Open / Not Open",x.total+" / "+x.open+" / "+x.notOpen);
+      });
+      o.appendChild(c1);
+    }
+    if(r.branches.length){
+      var c2=el("div","card"); c2.appendChild(el("div","ttl","शाखानुसार (Not Open जास्त आधी)"));
+      var wrap=el("div","scrollx"), tb=document.createElement("table"); tb.className="pb";
+      var hr=document.createElement("tr");
+      ["शाखा","एकूण","Open","Not Open"].forEach(function(h,i){ hr.appendChild(el("th",i>0?"r":"",h)); });
+      tb.appendChild(hr);
+      r.branches.forEach(function(b){
+        var tr=document.createElement("tr");
+        tr.appendChild(el("td","",b.branch));
+        tr.appendChild(el("td","r",String(b.total)));
+        tr.appendChild(el("td","r",String(b.open)));
+        var nt=el("td","r",String(b.notOpen)); if(b.notOpen>0) nt.className="r rejected"; tr.appendChild(nt);
+        tb.appendChild(tr);
+      });
+      wrap.appendChild(tb); c2.appendChild(wrap); o.appendChild(c2);
+    }
+    if(r.shahuBranches.length){
+      var c3=el("div","card"); c3.appendChild(el("div","ttl","Shahu Branch नुसार Open Accounts"));
+      r.shahuBranches.forEach(function(x){ rrow(c3,x.shahuBranch,String(x.open)); });
+      o.appendChild(c3);
+    }
+    var lst=el("div","ttl","सदस्य यादी"+(r.status ? " - फक्त "+r.status : " - सर्व")+" ("+r.total+")");
+    o.appendChild(lst);
+    if(r.total>r.rows.length) o.appendChild(el("div","sub","पहिले "+r.rows.length+" दाखवले आहेत; पूर्ण यादी Excel मध्ये"));
+    if(!r.rows.length){ o.appendChild(el("div","sub","या फिल्टरमध्ये सदस्य नाहीत")); return; }
+    r.rows.forEach(function(x){
+      var it=el("div","item");
+      it.appendChild(el("div","",x.id+" - "+x.name+"  A/c: "+x.pigmy));
+      it.appendChild(el("div","sub","Daily Amount: ₹"+(x.daily||0)));
+      it.appendChild(el("div", x.status==="Open" ? "sub" : "rejected", "Shahu A/c: "+(x.status==="Open" ? "Open ✔" : "Not Open ✖")));
+      if(x.shahuBranch || x.shahuAcc) it.appendChild(el("div","sub","Shahu Branch: "+(x.shahuBranch||"-")+" | A/c: "+(x.shahuAcc||"-")));
+      if(x.shahuOpenDate) it.appendChild(el("div","sub","Shahu Account Open Date: "+fmtIso(x.shahuOpenDate)));
+      it.appendChild(el("div","sub","शाखा: "+(x.branch||"-")+" | Region: "+x.region+" | स्टाफ: "+x.staff));
+      tel(it,x.mobile,"📞 "+x.mobile);
+      if(x.alt) tel(it,x.alt,"📞 "+x.alt+" (पर्यायी)");
+      o.appendChild(it);
+    });
+  }
+
+  function renderKycSum(r){
+    var o=$("xOut"); o.innerHTML="";
+    var t=r.totals;
+    var c0=el("div","card");
+    c0.appendChild(el("div","ttl","KYC स्थिती सारांश"));
+    rrow(c0,"एकूण सदस्य",String(t.total));
+    rrow(c0,"प्रलंबित",String(t.Pending));
+    rrow(c0,"पडताळलेले ✔",String(t.Verified));
+    rrow(c0,"नाकारलेले ✖",String(t.Rejected));
+    rrow(c0,"कागदपत्रे अपूर्ण",String(t.incomplete));
+    o.appendChild(c0);
+    if(r.staff.length){
+      var c1=el("div","card");
+      c1.appendChild(el("div","ttl","स्टाफनुसार KYC"));
+      r.staff.forEach(function(s){
+        c1.appendChild(el("div","ttl",s.staff+(s.branch?" ("+s.branch+")":"")));
+        rrow(c1,"एकूण / प्रलंबित / पडताळले",s.total+" / "+s.Pending+" / "+s.Verified);
+        rrow(c1,"नाकारले / अपूर्ण",s.Rejected+" / "+s.incomplete);
+      });
+      o.appendChild(c1);
+    }
+    if(r.incomplete.length){
+      var c2=el("div","card");
+      c2.appendChild(el("div","ttl","अपूर्ण कागदपत्रे ("+t.incomplete+")"));
+      r.incomplete.forEach(function(x){
+        var it=el("div","item");
+        it.appendChild(el("div","",x.id+" - "+x.name+" ("+x.mobile+")"));
+        it.appendChild(el("div","rejected","राहिलेले: "+x.missing));
+        it.appendChild(el("div","sub","स्टाफ: "+x.staff));
+        c2.appendChild(it);
+      });
+      o.appendChild(c2);
+    }
+    if(r.rejected.length){
+      var c3=el("div","card");
+      c3.appendChild(el("div","ttl","नाकारलेले KYC ("+t.Rejected+")"));
+      r.rejected.forEach(function(x){
+        var it=el("div","item");
+        it.appendChild(el("div","",x.id+" - "+x.name+" ("+x.mobile+")"));
+        it.appendChild(el("div","rejected","कारण: "+(x.reason||"-")));
+        it.appendChild(el("div","sub","स्टाफ: "+x.staff));
+        c3.appendChild(it);
+      });
+      o.appendChild(c3);
+    }
+  }
+})();
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script></body></html>
